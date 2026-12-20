@@ -2,6 +2,7 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import { PortfolioItem, ServiceCategory } from '../types';
 import { createShortId } from '../domain/ids';
 import { createSeedSnapshot } from '../infrastructure/storage/salonRepository';
+import { realtimeClient } from '../services/realtimeClient';
 
 export interface UsePortfolioGalleryOptions {
   initialItems?: PortfolioItem[];
@@ -10,8 +11,17 @@ export interface UsePortfolioGalleryOptions {
   externalRevision?: number;
   onSyncPostToSwarm?: (look: PortfolioItem, igPostId: string) => void;
   onNotify?: (title: string, message: string) => void;
-  onPersistPortfolio?: (items: PortfolioItem[], action: string, payload: unknown) => Promise<void> | void;
-  onPersistLikes?: (likedIds: string[], items: PortfolioItem[], action: string, payload: unknown) => Promise<void> | void;
+  onPersistPortfolio?: (
+    items: PortfolioItem[],
+    action: string,
+    payload: unknown
+  ) => Promise<void> | void;
+  onPersistLikes?: (
+    likedIds: string[],
+    items: PortfolioItem[],
+    action: string,
+    payload: unknown
+  ) => Promise<void> | void;
   onPersistSaves?: (savedIds: string[], action: string, payload: unknown) => Promise<void> | void;
 }
 
@@ -25,6 +35,10 @@ export interface InstagramImportPayload {
   category: ServiceCategory;
   priceUSD: number;
   durationMinutes: number;
+  description?: string;
+  igPostId?: string;
+  igLikes?: number;
+  materials?: string[];
 }
 
 export function usePortfolioGallery({
@@ -84,6 +98,42 @@ export function usePortfolioGallery({
     }
   }, [externalRevision, initialItems, initialLikedIds, initialSavedIds]);
 
+  useEffect(() => {
+    let cancelled = false;
+    void fetch('/api/portfolio', { credentials: 'same-origin' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { items?: PortfolioItem[] } | null) => {
+        if (cancelled || !Array.isArray(data?.items) || data.items.length === 0) return;
+        const existingIds = new Set(itemsRef.current.map((i) => i.id));
+        const serverExtras = data.items.filter((i) => !existingIds.has(i.id));
+        if (serverExtras.length > 0) {
+          const merged = [...serverExtras, ...itemsRef.current];
+          itemsRef.current = merged;
+          setItems(merged);
+        }
+      })
+      .catch(() => undefined);
+
+    const unsubWs = realtimeClient.subscribeEvents((event) => {
+      if (event.type !== 'portfolio:added') return;
+      const payload = (event.payload ?? {}) as { item?: PortfolioItem };
+      const incoming = payload.item;
+      if (!incoming) return;
+      if (itemsRef.current.some((i) => i.id === incoming.id)) return;
+      const merged = [incoming, ...itemsRef.current];
+      itemsRef.current = merged;
+      setItems(merged);
+      void Promise.resolve(
+        onPersistPortfolio?.(merged, 'PORTFOLIO_WS_RECEIVED', { lookId: incoming.id })
+      ).catch(() => undefined);
+    });
+
+    return () => {
+      cancelled = true;
+      unsubWs();
+    };
+  }, [onPersistPortfolio]);
+
   const handleToggleLike = useCallback(
     (id: string) => {
       const nextLiked = new Set(likedIdsRef.current);
@@ -94,7 +144,7 @@ export function usePortfolioGallery({
         nextLiked.add(id);
       }
 
-      const nextItems = itemsRef.current.map(item =>
+      const nextItems = itemsRef.current.map((item) =>
         item.id === id
           ? { ...item, likes: Math.max(0, item.likes + (isCurrentlyLiked ? -1 : 1)) }
           : item
@@ -112,7 +162,7 @@ export function usePortfolioGallery({
           isCurrentlyLiked ? 'LOOK_UNLIKED' : 'LOOK_LIKED',
           { lookId: id }
         )
-      ).catch(err => {
+      ).catch((err) => {
         console.warn('[Portfolio] Persist likes failed cleanly:', err);
       });
     },
@@ -133,12 +183,10 @@ export function usePortfolioGallery({
       setSavedIds(nextSaved);
 
       void Promise.resolve(
-        onPersistSaves?.(
-          Array.from(nextSaved),
-          isCurrentlySaved ? 'LOOK_UNSAVED' : 'LOOK_SAVED',
-          { lookId: id }
-        )
-      ).catch(err => {
+        onPersistSaves?.(Array.from(nextSaved), isCurrentlySaved ? 'LOOK_UNSAVED' : 'LOOK_SAVED', {
+          lookId: id,
+        })
+      ).catch((err) => {
         console.warn('[Portfolio] Persist saves failed cleanly:', err);
       });
     },
@@ -161,8 +209,48 @@ export function usePortfolioGallery({
     []
   );
 
+  const handlePublishStudioLook = useCallback(
+    async (post: InstagramImportPayload): Promise<PortfolioItem> => {
+      const res = await fetch('/api/portfolio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify(post),
+      });
+      const data = (await res.json()) as { item?: PortfolioItem; error?: string };
+      if (!res.ok || !data.item) {
+        throw new Error(data.error || `Failed to publish look (${res.status}).`);
+      }
+
+      const saved = data.item;
+      if (!itemsRef.current.some((i) => i.id === saved.id)) {
+        const nextItems = [saved, ...itemsRef.current];
+        itemsRef.current = nextItems;
+        setItems(nextItems);
+        void Promise.resolve(
+          onPersistPortfolio?.(nextItems, 'PORTFOLIO_PUBLISHED', {
+            lookId: saved.id,
+          })
+        ).catch(() => undefined);
+      }
+
+      onSyncPostToSwarm?.(saved, saved.igPostId || saved.id);
+      onNotify?.(
+        'Studio Look Published',
+        `Published "${saved.title}" to Nailix Server Catalog & Gallery.`
+      );
+      return saved;
+    },
+    [onNotify, onPersistPortfolio, onSyncPostToSwarm]
+  );
+
   const handleImportInstagramPost = useCallback(
     (post: InstagramImportPayload) => {
+      if (post.igPostId) {
+        void handlePublishStudioLook(post);
+        return;
+      }
+
       const uniqueSuffix = createShortId().toUpperCase();
 
       const newLook: PortfolioItem = {
@@ -195,7 +283,7 @@ export function usePortfolioGallery({
           lookId: newLook.id,
           igPostId: newLook.igPostId,
         })
-      ).catch(err => {
+      ).catch((err) => {
         console.warn('[Portfolio] Persist imported look failed cleanly:', err);
       });
 
@@ -206,7 +294,7 @@ export function usePortfolioGallery({
         `Added demo look "${newLook.title}" and saved it to your local storage gallery.`
       );
     },
-    [onNotify, onPersistPortfolio, onSyncPostToSwarm]
+    [handlePublishStudioLook, onNotify, onPersistPortfolio, onSyncPostToSwarm]
   );
 
   return {
@@ -220,5 +308,6 @@ export function usePortfolioGallery({
     handleToggleSave,
     handleStartBookingWithLookFromLightbox,
     handleImportInstagramPost,
+    handlePublishStudioLook,
   };
 }

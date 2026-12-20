@@ -115,7 +115,7 @@ describe('Stage 2 — Local-First Storage & SalonRepository', () => {
 
     // resetToSeed wipes custom campaigns and outbox, restoring initial fixtures cleanly
     const resetData = await repoAfterReload.resetToSeed();
-    expect(resetData.ads.find(a => a.id === 'ad-local-1')).toBeUndefined();
+    expect(resetData.ads.find((a) => a.id === 'ad-local-1')).toBeUndefined();
     expect(resetData.outbox).toEqual([]);
   });
 

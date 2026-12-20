@@ -18,17 +18,14 @@ export class ServerSessionService {
   private readonly ttlMs: number;
   private readonly persistentSecretConfigured: boolean;
 
-  constructor(options: {
-    store: ServerStateStore;
-    secret?: string;
-    ttlMs?: number;
-  }) {
+  constructor(options: { store: ServerStateStore; secret?: string; ttlMs?: number }) {
     this.store = options.store;
     const rawSecret = options.secret || process.env.NAILIX_SESSION_SECRET;
     this.persistentSecretConfigured = Boolean(rawSecret && rawSecret.length >= 16);
-    this.hmacSecret = this.persistentSecretConfigured && rawSecret
-      ? Buffer.from(rawSecret, 'utf8')
-      : randomBytes(32);
+    this.hmacSecret =
+      this.persistentSecretConfigured && rawSecret
+        ? Buffer.from(rawSecret, 'utf8')
+        : randomBytes(32);
     this.ttlMs = options.ttlMs ?? DEFAULT_SESSION_TTL_MS;
   }
 
@@ -87,12 +84,7 @@ export class ServerSessionService {
   }
 
   private buildCookieFlags(req: Request, maxAgeSeconds: number): string {
-    const flags = [
-      `Path=/`,
-      `HttpOnly`,
-      `SameSite=Lax`,
-      `Max-Age=${maxAgeSeconds}`,
-    ];
+    const flags = [`Path=/`, `HttpOnly`, `SameSite=Lax`, `Max-Age=${maxAgeSeconds}`];
     if (this.shouldUseSecureCookie(req)) {
       flags.push('Secure');
     }
@@ -145,9 +137,6 @@ export class ServerSessionService {
     if (sessionId) {
       await this.store.deleteSession(sessionId);
     }
-    res.setHeader(
-      'Set-Cookie',
-      `${SESSION_COOKIE_NAME}=; ${this.buildCookieFlags(req, 0)}`
-    );
+    res.setHeader('Set-Cookie', `${SESSION_COOKIE_NAME}=; ${this.buildCookieFlags(req, 0)}`);
   }
 }

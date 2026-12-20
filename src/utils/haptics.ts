@@ -3,14 +3,14 @@
  * Safely wraps navigator.vibrate with tactile feedback patterns
  */
 
-export type HapticType = 
-  | 'selection' 
-  | 'light' 
-  | 'medium' 
-  | 'heavy' 
-  | 'success' 
-  | 'warning' 
-  | 'error' 
+export type HapticType =
+  | 'selection'
+  | 'light'
+  | 'medium'
+  | 'heavy'
+  | 'success'
+  | 'warning'
+  | 'error'
   | 'gaudiRhythm'
   | 'rhythmWave';
 

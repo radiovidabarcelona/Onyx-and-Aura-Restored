@@ -1,20 +1,17 @@
-import React, { useState } from 'react';
-import { 
-  Sparkles, 
-  ExternalLink, 
-  Tag, 
-  Check, 
-  TrendingUp, 
-  Megaphone, 
-} from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ExternalLink, Check } from 'lucide-react';
 import { SponsoredAd, ThemeMode } from '../types';
-import { TranslationStrings } from '../i18n/translations';
+import { SupportedLanguage, TranslationStrings } from '../i18n/translations';
+import { getEditorialLabels } from '../i18n/uiLabels';
+import { SafeImage } from './common/SafeImage';
 
 interface SponsoredAdsBannerProps {
   ads: SponsoredAd[];
   userRole: 'client' | 'master';
   onOpenAdManager: () => void;
+  onTrackAdEvent?: (adId: string, eventType: 'impression' | 'click') => void;
   theme: ThemeMode;
+  currentLanguage?: SupportedLanguage;
   t: TranslationStrings;
 }
 
@@ -22,144 +19,111 @@ export const SponsoredAdsBanner: React.FC<SponsoredAdsBannerProps> = ({
   ads,
   userRole,
   onOpenAdManager,
+  onTrackAdEvent,
+  currentLanguage = 'en',
 }) => {
+  const labels = getEditorialLabels(currentLanguage);
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const recordedImpressionsRef = useRef<Set<string>>(new Set());
 
-  // Filter ads by current audience
-  const targetedAds = ads.filter(ad => 
-    ad.isActive && (ad.targetAudience === userRole || ad.targetAudience === 'all')
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const targetedAds = ads.filter(
+    (ad) => ad.isActive && (ad.targetAudience === userRole || ad.targetAudience === 'all')
   );
+  const featured = targetedAds[0];
+  const featuredId = featured?.id ?? '';
+
+  useEffect(() => {
+    if (!onTrackAdEvent || !featuredId) return;
+    if (!recordedImpressionsRef.current.has(featuredId)) {
+      recordedImpressionsRef.current.add(featuredId);
+      onTrackAdEvent(featuredId, 'impression');
+    }
+  }, [featuredId, onTrackAdEvent]);
 
   const handleCopyCode = (id: string, code: string) => {
+    onTrackAdEvent?.(id, 'click');
     void navigator.clipboard?.writeText(code).catch(() => {});
     setCopiedCodeId(id);
-    setTimeout(() => setCopiedCodeId(null), 3000);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => setCopiedCodeId(null), 3000);
   };
 
-  if (targetedAds.length === 0) return null;
+  if (!featured) return null;
+
+  const safeHttpsUrl =
+    featured.ctaUrl && featured.ctaUrl.startsWith('https://') ? featured.ctaUrl : undefined;
 
   return (
-    <section className="py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4 pb-2 border-b border-cyan-500/20">
-        <div>
-          <div className="text-[11px] font-mono text-cyan-400 flex items-center gap-1.5 uppercase">
-            <Megaphone className="w-3.5 h-3.5 text-amber-300" />
-            <span>
-              {userRole === 'master' 
-                ? 'Pro Guild Materials & Hardware Marketplace' 
-                : 'Curated Beauty Salons & Luxury Spa Partners'}
-            </span>
-          </div>
-          <h3 className="font-display text-lg font-bold text-white mt-0.5">
-            {userRole === 'master' 
-              ? 'Trade Offers for Certified Nail Masters' 
-              : 'Exclusive Salon Packages & VIP Treatments'}
-          </h3>
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-t border-[var(--border)]">
+      <div className="editorial-surface p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5">
+        <div className="w-full sm:w-44 aspect-[16/10] rounded-lg overflow-hidden bg-[var(--surface-muted)] shrink-0">
+          <SafeImage
+            src={featured.bannerImage}
+            fallbackSrc="/assets/images/portfolio_cyber_chrome_1790123880263.jpg"
+            alt={featured.title}
+            className="w-full h-full object-cover"
+            referrerPolicy="no-referrer"
+          />
         </div>
 
-        <button
-          onClick={onOpenAdManager}
-          className="btn-starry-neon text-xs py-1.5 px-3 flex items-center gap-1.5 shrink-0"
-        >
-          <TrendingUp className="w-3.5 h-3.5 text-cyan-300" />
-          <span>Sponsor an Ad / Campaign</span>
-        </button>
-      </div>
+        <div className="flex-1 min-w-0 space-y-1.5">
+          <p className="text-[11px] font-medium tracking-wider uppercase text-[var(--text-muted)]">
+            {labels.partnerEyebrow} · {featured.brandName}
+            {featured.discountPercent ? ` · -${featured.discountPercent}%` : ''}
+          </p>
+          <h3 className="font-display text-xl font-semibold text-[var(--text)] leading-snug">
+            {featured.title}
+          </h3>
+          <p className="text-xs text-[var(--text-secondary)] line-clamp-2">
+            {featured.description}
+          </p>
+        </div>
 
-      {/* Grid of Targeted Sponsored Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {targetedAds.slice(0, 3).map(ad => (
-          <div
-            key={ad.id}
-            className="gaudi-mosaic-card overflow-hidden group flex flex-col justify-between hover:border-cyan-400 hover:shadow-cyan-500/10 transition-all duration-300"
-          >
-            <div>
-              {/* Ad Banner Image with Raster Frame Touch */}
-              <div className="relative aspect-[16/8] overflow-hidden">
-                <img
-                  src={ad.bannerImage}
-                  alt={ad.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  referrerPolicy="no-referrer"
-                  onError={(e) => {
-                    e.currentTarget.src = '/assets/images/portfolio_cyber_chrome_1790123880263.jpg';
-                  }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0a0d18] via-transparent to-transparent" />
-
-                {/* Sponsored Badge Pill */}
-                <div className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-md border border-amber-400/40 text-[9px] font-mono text-amber-300 font-bold flex items-center gap-1">
-                  <Sparkles className="w-2.5 h-2.5" />
-                  <span>{ad.sponsoredBadge}</span>
-                </div>
-
-                {/* Discount Percentage Pill */}
-                {ad.discountPercent && (
-                  <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-mono font-bold shadow-lg">
-                    -{ad.discountPercent}% OFF
-                  </div>
-                )}
-
-                {/* Brand Name on Bottom */}
-                <div className="absolute bottom-2 left-3 right-3 text-xs font-semibold text-white truncate">
-                  {ad.brandName}
-                </div>
-              </div>
-
-              {/* Card Body */}
-              <div className="p-4 space-y-2">
-                <h4 className="font-display text-sm font-bold text-white leading-snug group-hover:text-cyan-300 transition-colors">
-                  {ad.title}
-                </h4>
-
-                <p className="text-[11px] text-gray-300 line-clamp-2 leading-relaxed">
-                  {ad.description}
-                </p>
-              </div>
-            </div>
-
-            {/* Bottom Actions & Promo Code */}
-            <div className="p-4 pt-0 space-y-3">
-              {ad.discountCode && (
-                <div className="flex items-center justify-between p-2 rounded-lg bg-black/40 border border-white/10 text-xs">
-                  <div className="flex items-center gap-1.5 font-mono text-[11px] text-gray-300">
-                    <Tag className="w-3 h-3 text-amber-400" />
-                    <span>Code: <strong className="text-white">{ad.discountCode}</strong></span>
-                  </div>
-                  <button
-                    onClick={() => handleCopyCode(ad.id, ad.discountCode!)}
-                    className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 cursor-pointer transition-colors"
-                  >
-                    {copiedCodeId === ad.id ? (
-                      <span className="flex items-center gap-1 text-emerald-400">
-                        <Check className="w-2.5 h-2.5" /> Copied!
-                      </span>
-                    ) : (
-                      'Copy'
-                    )}
-                  </button>
-                </div>
+        <div className="flex flex-wrap sm:flex-col items-center sm:items-end gap-2 shrink-0">
+          {featured.discountCode && (
+            <button
+              type="button"
+              onClick={() => handleCopyCode(featured.id, featured.discountCode!)}
+              className="editorial-btn-secondary text-xs py-2 px-3"
+            >
+              {copiedCodeId === featured.id ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-[var(--success)]" />
+                  <span>{labels.partnerCopied}</span>
+                </>
+              ) : (
+                <span className="font-mono">{featured.discountCode}</span>
               )}
-
-              <div className="pt-2 border-t border-white/10 flex items-center justify-between">
-                <span className="text-[10px] font-mono text-gray-400">
-                  {ad.targetAudience === 'master' ? '🛠️ Master Trade Deal' : '✨ Client Beauty Perk'}
-                </span>
-                <button
-                  onClick={() => {
-                    if (ad.discountCode) handleCopyCode(ad.id, ad.discountCode);
-                  }}
-                  className="btn-vangogh-gold text-xs py-1.5 px-3 flex items-center gap-1"
-                >
-                  <span>{ad.ctaText}</span>
-                  <ExternalLink className="w-3 h-3" />
-                </button>
-              </div>
-            </div>
-
-          </div>
-        ))}
+            </button>
+          )}
+          {safeHttpsUrl ? (
+            <a
+              href={safeHttpsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => onTrackAdEvent?.(featured.id, 'click')}
+              className="text-xs font-medium text-[var(--text)] inline-flex items-center gap-1 underline underline-offset-4 hover:text-[var(--accent)]"
+            >
+              <span>{featured.ctaText}</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenAdManager}
+              className="text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] underline underline-offset-4 cursor-pointer"
+            >
+              {labels.partnerManage}
+            </button>
+          )}
+        </div>
       </div>
     </section>
   );

@@ -7,10 +7,7 @@
 import { UserRole } from '../types';
 
 export type AuthMethod =
-  | 'none'
-  | 'webauthn_passkey'
-  | 'webauthn_presence_only'
-  | 'demo_passkey_sim';
+  'none' | 'webauthn_passkey' | 'webauthn_presence_only' | 'demo_passkey_sim';
 
 /** Default session TTL: 8 hours (enforced locally until backend sessions launch in Stage 4). */
 export const DEFAULT_SESSION_TTL_MS = 8 * 60 * 60 * 1000;
@@ -65,11 +62,17 @@ export const DEFAULT_ANONYMOUS_SESSION: IdentitySession = {
   verificationScope: 'client_local_only',
 };
 
-export function createSessionExpiryIso(fromMs: number = Date.now(), ttlMs: number = DEFAULT_SESSION_TTL_MS): string {
+export function createSessionExpiryIso(
+  fromMs: number = Date.now(),
+  ttlMs: number = DEFAULT_SESSION_TTL_MS
+): string {
   return new Date(fromMs + ttlMs).toISOString();
 }
 
-export function isIdentitySessionExpired(session: IdentitySession, nowMs: number = Date.now()): boolean {
+export function isIdentitySessionExpired(
+  session: IdentitySession,
+  nowMs: number = Date.now()
+): boolean {
   if (!session.authenticated) return false;
   if (!session.expiresAt) return true;
   const expiryMs = Date.parse(session.expiresAt);

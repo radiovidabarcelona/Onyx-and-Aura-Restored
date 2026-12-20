@@ -116,12 +116,10 @@ export function resolveAuthoritativeDepositQuote(params: {
   serviceId: string;
   tipPercentage?: number;
   catalog?: readonly CanonicalServiceCatalogEntry[];
-}):
-  | { ok: true; quote: AuthoritativeDepositQuote }
-  | { ok: false; error: string } {
+}): { ok: true; quote: AuthoritativeDepositQuote } | { ok: false; error: string } {
   const catalog = params.catalog ?? CANONICAL_SERVICE_CATALOG;
   const entry = catalog.find(
-    item => item.artistId === params.artistId && item.serviceId === params.serviceId
+    (item) => item.artistId === params.artistId && item.serviceId === params.serviceId
   );
 
   if (!entry) {

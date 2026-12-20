@@ -168,7 +168,9 @@ export class StripeHostedCheckoutService {
     }
 
     // Q-03 & V-06: Booking-level idempotency (reuse open session only when service/artist/amount match)
-    const existingForBooking = await this.store.getDepositIntentByBookingRef(input.bookingReferenceId);
+    const existingForBooking = await this.store.getDepositIntentByBookingRef(
+      input.bookingReferenceId
+    );
     if (
       existingForBooking &&
       existingForBooking.status === 'requires_action' &&
@@ -247,7 +249,9 @@ export class StripeHostedCheckoutService {
 
     if (!response.ok) {
       const errText = await response.text().catch(() => '');
-      throw new Error(`Stripe Hosted Checkout error (${response.status}): ${errText.slice(0, 200)}`);
+      throw new Error(
+        `Stripe Hosted Checkout error (${response.status}): ${errText.slice(0, 200)}`
+      );
     }
 
     const sessionPayload = (await response.json()) as {
@@ -312,9 +316,7 @@ export class StripeHostedCheckoutService {
       throw new Error(sigCheck.reason || 'Invalid Stripe webhook signature.');
     }
 
-    const text = Buffer.isBuffer(params.rawBody)
-      ? params.rawBody.toString('utf8')
-      : params.rawBody;
+    const text = Buffer.isBuffer(params.rawBody) ? params.rawBody.toString('utf8') : params.rawBody;
     const event = JSON.parse(text) as {
       id?: unknown;
       type?: unknown;

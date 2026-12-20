@@ -13,11 +13,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createId, createRawUuid, createShortId } from '../domain/ids';
 import { validateChatRecord } from '../domain/schemas';
 import { BaseStorageKey, StorageEntry, StorageKey } from '../domain/storage';
-import {
-  formatAppMessage,
-  ServerErrorCode,
-  translateServerErrorCode,
-} from '../i18n/messages';
+import { formatAppMessage, ServerErrorCode, translateServerErrorCode } from '../i18n/messages';
 import {
   MemoryStorageAdapter,
   ResilientStorageAdapter,
@@ -44,7 +40,7 @@ async function withRouterServer<T>(
   fn: (baseUrl: string) => Promise<T>
 ): Promise<T> {
   const server = http.createServer(app);
-  await new Promise<void>(resolveReady => {
+  await new Promise<void>((resolveReady) => {
     server.listen(0, '127.0.0.1', () => resolveReady());
   });
   const addr = server.address() as AddressInfo;
@@ -52,7 +48,7 @@ async function withRouterServer<T>(
   try {
     return await fn(baseUrl);
   } finally {
-    await new Promise<void>(resolveClose => server.close(() => resolveClose()));
+    await new Promise<void>((resolveClose) => server.close(() => resolveClose()));
   }
 }
 
@@ -85,7 +81,9 @@ describe('Sprint 5.1 — Unified Cryptographic ID Generator (domain/ids)', () =>
       },
     });
     const viaBytes = createRawUuid();
-    expect(viaBytes).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+    expect(viaBytes).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+    );
 
     // Tier 3: stripped test shim without global crypto
     vi.stubGlobal('crypto', undefined);
@@ -180,11 +178,11 @@ describe('Sprint 5.1 — Split SalonRepository Modules (Q-10)', () => {
     };
 
     const enCase = await setupFlakyRepo('en');
-    expect(enCase.data.warnings.some(w => /safe mode active/i.test(w))).toBe(true);
+    expect(enCase.data.warnings.some((w) => /safe mode active/i.test(w))).toBe(true);
     await expect(enCase.repo.saveChats([])).rejects.toThrow(/writes are blocked/i);
 
     const ruCase = await setupFlakyRepo('ru');
-    expect(ruCase.data.warnings.some(w => /активен безопасный режим/i.test(w))).toBe(true);
+    expect(ruCase.data.warnings.some((w) => /активен безопасный режим/i.test(w))).toBe(true);
     await expect(ruCase.repo.saveChats([])).rejects.toThrow(/запись заблокирована/i);
   });
 });
@@ -257,13 +255,15 @@ describe('Sprint 5.1 — Localized App Messages & ServerErrorCode Dictionary (V-
       })
     );
 
-    await withRouterServer(app, async baseUrl => {
+    await withRouterServer(app, async (baseUrl) => {
       const readCode = async (res: globalThis.Response): Promise<unknown> => {
         const body = (await res.json()) as { code?: unknown };
         return body.code;
       };
 
-      const badQuote = await fetch(`${baseUrl}/api/payments/quote?artistId=unknown&serviceId=unknown`);
+      const badQuote = await fetch(
+        `${baseUrl}/api/payments/quote?artistId=unknown&serviceId=unknown`
+      );
       expect(badQuote.status).toBe(400);
       expect(await readCode(badQuote)).toBe('quote_invalid');
 

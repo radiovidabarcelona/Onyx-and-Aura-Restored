@@ -194,7 +194,10 @@ export class SalonRepository {
   }
 
   private enqueueWrite<T>(operation: () => Promise<T>): Promise<T> {
-    const run = this.writeQueue.then(() => withWebLock(operation), () => withWebLock(operation));
+    const run = this.writeQueue.then(
+      () => withWebLock(operation),
+      () => withWebLock(operation)
+    );
     this.writeQueue = run.catch(() => undefined);
     return run;
   }
@@ -246,7 +249,10 @@ export class SalonRepository {
 
     let payload = resolved.payload;
     let sessionExpiredOnLoad = false;
-    if (!resolved.states.sessionRes.unreadable && isIdentitySessionExpired(payload.identitySession)) {
+    if (
+      !resolved.states.sessionRes.unreadable &&
+      isIdentitySessionExpired(payload.identitySession)
+    ) {
       payload.identitySession = { ...DEFAULT_ANONYMOUS_SESSION };
       sessionExpiredOnLoad = true;
     }
@@ -290,7 +296,7 @@ export class SalonRepository {
     meta.backend = healthReport.backend;
     this.updateGlobalStatus();
 
-    const pendingCount = payload.outbox.filter(m => m.status === 'pending_sync').length;
+    const pendingCount = payload.outbox.filter((m) => m.status === 'pending_sync').length;
     if (pendingCount >= OUTBOX_PENDING_WARNING_THRESHOLD) {
       warnings.push(
         formatAppMessage('storage.outbox_threshold', { count: pendingCount }, this.language)
@@ -298,7 +304,7 @@ export class SalonRepository {
     }
 
     const allKeys = await this.resilientAdapter.keys();
-    const quarantineKeys = allKeys.filter(k => k.startsWith('quarantine:'));
+    const quarantineKeys = allKeys.filter((k) => k.startsWith('quarantine:'));
 
     return {
       ...payload,
@@ -420,13 +426,13 @@ export class SalonRepository {
   }
 
   public saveArtists(artists: Artist[]): Promise<void> {
-    return this.commitValidated('artists', artists, v =>
+    return this.commitValidated('artists', artists, (v) =>
       validateArtists(v, { allowUnknownNonSecret: true })
     ) as Promise<void>;
   }
 
   public saveAppointments(appointments: Appointment[]): Promise<void> {
-    return this.commitValidated('appointments', appointments, v =>
+    return this.commitValidated('appointments', appointments, (v) =>
       validateAppointments(v, { allowUnknownNonSecret: true })
     ) as Promise<void>;
   }
@@ -438,13 +444,13 @@ export class SalonRepository {
     return this.commitWithOutbox(
       'appointments',
       appointments,
-      v => validateAppointments(v, { allowUnknownNonSecret: true }),
+      (v) => validateAppointments(v, { allowUnknownNonSecret: true }),
       mutation
     );
   }
 
   public savePortfolio(portfolio: PortfolioItem[]): Promise<void> {
-    return this.commitValidated('portfolio', portfolio, v =>
+    return this.commitValidated('portfolio', portfolio, (v) =>
       validatePortfolio(v, { allowUnknownNonSecret: true })
     ) as Promise<void>;
   }
@@ -456,13 +462,13 @@ export class SalonRepository {
     return this.commitWithOutbox(
       'portfolio',
       portfolio,
-      v => validatePortfolio(v, { allowUnknownNonSecret: true }),
+      (v) => validatePortfolio(v, { allowUnknownNonSecret: true }),
       mutation
     );
   }
 
   public saveLikedIds(likedIds: string[]): Promise<void> {
-    return this.commitValidated('likedIds', likedIds, v =>
+    return this.commitValidated('likedIds', likedIds, (v) =>
       validateStringArray(v, 'likedIds')
     ) as Promise<void>;
   }
@@ -549,7 +555,7 @@ export class SalonRepository {
       const currentArtists = (await this.resilientAdapter.get<Artist[]>('artists')) ?? [];
 
       const nextReviews = [taggedReview, ...currentReviews];
-      const nextArtists = currentArtists.map(art => {
+      const nextArtists = currentArtists.map((art) => {
         if (art.id !== taggedReview.artistId) return art;
         const updated = computeExactArtistRatingUpdate({
           currentRating: art.rating,
@@ -601,7 +607,7 @@ export class SalonRepository {
 
     return this.enqueueWrite(async () => {
       const current = (await this.resilientAdapter.get<ClientAnchorPoint[]>('anchorPoints')) ?? [];
-      const nextAnchors = current.map(p => (p.id === tagged.id ? tagged : p));
+      const nextAnchors = current.map((p) => (p.id === tagged.id ? tagged : p));
       const out = await this.buildNextOutboxEntry({
         entity: 'anchorPoints',
         action: 'ANCHOR_POINT_UPDATED',
@@ -661,7 +667,7 @@ export class SalonRepository {
       if (current.length <= 1) {
         throw new Error(formatAppMessage('app.anchor_min_required', {}, this.language));
       }
-      const nextAnchors = current.filter(p => p.id !== anchorId);
+      const nextAnchors = current.filter((p) => p.id !== anchorId);
       if (nextAnchors.length === current.length) {
         return { anchorPoints: current, outbox: await this.getOutbox() };
       }
@@ -690,10 +696,8 @@ export class SalonRepository {
 
     return this.enqueueWrite(async () => {
       const current = (await this.resilientAdapter.get<Artist[]>('artists')) ?? [];
-      const nextArtists = current.map(art =>
-        art.id === artistId
-          ? { ...art, salonName, salonAddress, coordinates: { lat, lng } }
-          : art
+      const nextArtists = current.map((art) =>
+        art.id === artistId ? { ...art, salonName, salonAddress, coordinates: { lat, lng } } : art
       );
       const artCheck = validateArtists(nextArtists, { allowUnknownNonSecret: true });
       if (!artCheck.ok) throw new Error(`Invalid artists: ${artCheck.reason}`);
@@ -712,7 +716,7 @@ export class SalonRepository {
   }
 
   public saveSavedIds(savedIds: string[]): Promise<void> {
-    return this.commitValidated('savedIds', savedIds, v =>
+    return this.commitValidated('savedIds', savedIds, (v) =>
       validateStringArray(v, 'savedIds')
     ) as Promise<void>;
   }
@@ -724,13 +728,13 @@ export class SalonRepository {
     return this.commitWithOutbox(
       'savedIds',
       savedIds,
-      v => validateStringArray(v, 'savedIds'),
+      (v) => validateStringArray(v, 'savedIds'),
       mutation
     );
   }
 
   public saveReviews(reviews: Review[]): Promise<void> {
-    return this.commitValidated('reviews', reviews, v =>
+    return this.commitValidated('reviews', reviews, (v) =>
       validateReviews(v, { allowUnknownNonSecret: true })
     ) as Promise<void>;
   }
@@ -741,13 +745,13 @@ export class SalonRepository {
         new Error(formatAppMessage('app.anchor_limit_reached', {}, this.language))
       );
     }
-    return this.commitValidated('anchorPoints', anchorPoints, v =>
+    return this.commitValidated('anchorPoints', anchorPoints, (v) =>
       validateAnchorPoints(v, { allowUnknownNonSecret: true })
     ) as Promise<void>;
   }
 
   public saveChats(chats: ChatMessage[]): Promise<void> {
-    return this.commitValidated('chats', chats, v =>
+    return this.commitValidated('chats', chats, (v) =>
       validateChats(v, { allowUnknownNonSecret: true })
     ) as Promise<void>;
   }
@@ -759,13 +763,13 @@ export class SalonRepository {
     return this.commitWithOutbox(
       'chats',
       chats,
-      v => validateChats(v, { allowUnknownNonSecret: true }),
+      (v) => validateChats(v, { allowUnknownNonSecret: true }),
       mutation
     );
   }
 
   public saveAds(ads: SponsoredAd[]): Promise<void> {
-    return this.commitValidated('ads', ads, v =>
+    return this.commitValidated('ads', ads, (v) =>
       validateAds(v, { allowUnknownNonSecret: true })
     ) as Promise<void>;
   }
@@ -777,24 +781,28 @@ export class SalonRepository {
     return this.commitWithOutbox(
       'ads',
       ads,
-      v => validateAds(v, { allowUnknownNonSecret: true }),
+      (v) => validateAds(v, { allowUnknownNonSecret: true }),
       mutation
     );
   }
 
   public savePasskeys(passkeys: PasskeyCredentialRecord[]): Promise<void> {
-    return this.commitValidated('passkeys', passkeys, v => validatePasskeys(v)) as Promise<void>;
+    return this.commitValidated('passkeys', passkeys, (v) => validatePasskeys(v)) as Promise<void>;
   }
 
   public savePasskeysWithOutbox(
     passkeys: PasskeyCredentialRecord[],
     mutation: OutboxMutationInput
   ): Promise<OutboxMutation[]> {
-    return this.commitWithOutbox('passkeys', passkeys, v => validatePasskeys(v), mutation);
+    return this.commitWithOutbox('passkeys', passkeys, (v) => validatePasskeys(v), mutation);
   }
 
   public saveIdentitySession(session: IdentitySession): Promise<void> {
-    return this.commitValidated('identitySession', session, validateIdentitySession) as Promise<void>;
+    return this.commitValidated(
+      'identitySession',
+      session,
+      validateIdentitySession
+    ) as Promise<void>;
   }
 
   public saveIdentitySessionWithOutbox(
@@ -816,7 +824,7 @@ export class SalonRepository {
   }
 
   public static filterUserRecords<T extends { origin?: 'seed' | 'user' }>(items: T[]): T[] {
-    return items.filter(item => item.origin === 'user');
+    return items.filter((item) => item.origin === 'user');
   }
 
   public async resetToSeed(
@@ -824,12 +832,12 @@ export class SalonRepository {
   ): Promise<HydratedSalonData> {
     return this.enqueueWrite(async () => {
       const preservedPasskeys = options.preserveIdentity
-        ? (await this.resilientAdapter.get<PasskeyCredentialRecord[]>('passkeys')) ?? []
+        ? ((await this.resilientAdapter.get<PasskeyCredentialRecord[]>('passkeys')) ?? [])
         : [];
       const preservedSession = options.preserveIdentity
-        ? (await this.resilientAdapter.get<IdentitySession>('identitySession')) ?? {
+        ? ((await this.resilientAdapter.get<IdentitySession>('identitySession')) ?? {
             ...DEFAULT_ANONYMOUS_SESSION,
-          }
+          })
         : { ...DEFAULT_ANONYMOUS_SESSION };
 
       this.readOnlyFutureSchema = false;

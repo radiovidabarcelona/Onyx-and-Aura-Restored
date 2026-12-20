@@ -41,7 +41,7 @@ describe('Sprint 3.3 Hotfix — Kolyan Probes P1, P4, P5, N-06, N-07, N-11', () 
     expect(JSON.stringify(map.get('chats'))).toContain('REAL-USER-CHAT');
     expect(loaded.health).toBe('degraded');
     expect(loaded.unreadableKeys).toContain('chats');
-    expect(loaded.warnings.some(w => w.includes('chats'))).toBe(true);
+    expect(loaded.warnings.some((w) => w.includes('chats'))).toBe(true);
 
     // Refuses overwriting an unreadable key until clean read
     await expect(repo.saveChats([])).rejects.toThrow(/blocked|unreadable|заблокирована|прочитана/i);
@@ -58,7 +58,7 @@ describe('Sprint 3.3 Hotfix — Kolyan Probes P1, P4, P5, N-06, N-07, N-11', () 
       lastModifiedAt: '2026-11-16T00:00:00.000Z',
       backend: 'memory',
     });
-    const legacy = (map.get('appointments') as Array<Record<string, unknown>>).map(a => {
+    const legacy = (map.get('appointments') as Array<Record<string, unknown>>).map((a) => {
       const copy: Record<string, unknown> = { ...a, id: `USER-${String(a.id)}` };
       delete copy.origin;
       return copy;
@@ -68,7 +68,7 @@ describe('Sprint 3.3 Hotfix — Kolyan Probes P1, P4, P5, N-06, N-07, N-11', () 
     const data = await new SalonRepository(new MemoryStorageAdapter(map)).ensureSeededAndLoad();
     expect(SALON_SCHEMA_VERSION).toBe(3);
     expect(data.meta.schemaVersion).toBe(3);
-    expect(data.appointments.every(a => a.origin === 'user')).toBe(true);
+    expect(data.appointments.every((a) => a.origin === 'user')).toBe(true);
     expect(SalonRepository.filterUserRecords(data.appointments)).toHaveLength(legacy.length);
   });
 
@@ -86,7 +86,7 @@ describe('Sprint 3.3 Hotfix — Kolyan Probes P1, P4, P5, N-06, N-07, N-11', () 
     expect(data.artists[0].rating).toBe(4.11);
     expect((data.artists[0] as unknown as Record<string, unknown>).newFieldFromV3).toBe('x');
     expect(data.artists).toHaveLength(initial.artists.length);
-    expect(data.quarantineKeys.some(k => k.startsWith('quarantine:artists:'))).toBe(true);
+    expect(data.quarantineKeys.some((k) => k.startsWith('quarantine:artists:'))).toBe(true);
 
     // Subsequent save of valid entities preserves benign unknown fields cleanly
     await new SalonRepository(new MemoryStorageAdapter(map)).saveArtists(data.artists);
@@ -97,7 +97,7 @@ describe('Sprint 3.3 Hotfix — Kolyan Probes P1, P4, P5, N-06, N-07, N-11', () 
     const repo = new SalonRepository(new MemoryStorageAdapter(map));
     const data = await repo.ensureSeededAndLoad();
 
-    expect(data.quarantineKeys.some(k => k.startsWith('quarantine:appointments:'))).toBe(true);
+    expect(data.quarantineKeys.some((k) => k.startsWith('quarantine:appointments:'))).toBe(true);
     const dumped = await repo.exportQuarantinedData();
     expect(Object.values(dumped)).toContain('corrupt-string');
   });
@@ -106,7 +106,7 @@ describe('Sprint 3.3 Hotfix — Kolyan Probes P1, P4, P5, N-06, N-07, N-11', () 
     let setManyCallCount = 0;
     const countingAdapter = new MemoryStorageAdapter(new Map());
     const originalSetMany = countingAdapter.setMany.bind(countingAdapter);
-    countingAdapter.setMany = async entries => {
+    countingAdapter.setMany = async (entries) => {
       setManyCallCount += 1;
       return originalSetMany(entries);
     };
@@ -185,14 +185,14 @@ describe('Sprint 3.3 Hotfix — Kolyan Probes P1, P4, P5, N-06, N-07, N-11', () 
     });
     expect(reviewResult.reviews[0].id).toBe('rev-atomic-1');
     expect(reviewResult.artists[0].totalReviews).toBe(firstArtist.totalReviews + 1);
-    expect(reviewResult.outbox.some(o => o.action === 'REVIEW_SUBMITTED')).toBe(true);
+    expect(reviewResult.outbox.some((o) => o.action === 'REVIEW_SUBMITTED')).toBe(true);
 
     const anchorRes = await repo.updateAnchorPointWithOutbox({
       ...firstAnchor,
       label: 'Eixample Studio [EDITED]',
     });
-    expect(anchorRes.anchorPoints.some(a => a.label === 'Eixample Studio [EDITED]')).toBe(true);
-    expect(anchorRes.outbox.some(o => o.action === 'ANCHOR_POINT_UPDATED')).toBe(true);
+    expect(anchorRes.anchorPoints.some((a) => a.label === 'Eixample Studio [EDITED]')).toBe(true);
+    expect(anchorRes.outbox.some((o) => o.action === 'ANCHOR_POINT_UPDATED')).toBe(true);
 
     const salonRes = await repo.updateMasterSalonWithOutbox(
       firstArtist.id,
@@ -201,8 +201,8 @@ describe('Sprint 3.3 Hotfix — Kolyan Probes P1, P4, P5, N-06, N-07, N-11', () 
       41.39,
       2.16
     );
-    expect(salonRes.artists.find(a => a.id === firstArtist.id)?.salonName).toBe('Salon Nova');
-    expect(salonRes.outbox.some(o => o.action === 'MASTER_SALON_UPDATED')).toBe(true);
+    expect(salonRes.artists.find((a) => a.id === firstArtist.id)?.salonName).toBe('Salon Nova');
+    expect(salonRes.outbox.some((o) => o.action === 'MASTER_SALON_UPDATED')).toBe(true);
 
     await repo.saveAppointmentsWithOutbox(data.appointments, {
       entity: 'appointments',
@@ -229,10 +229,10 @@ describe('Sprint 3.3 Hotfix — Kolyan Probes P1, P4, P5, N-06, N-07, N-11', () 
       action: 'LOOK_SAVED',
       payload: { lookId: 'port-2', totalSaved: 1 },
     });
-    expect(savedOutbox.some(o => o.action === 'LOOK_SAVED')).toBe(true);
+    expect(savedOutbox.some((o) => o.action === 'LOOK_SAVED')).toBe(true);
 
     const flushed = await repo.flushOutboxLocalDemo();
-    expect(flushed.every(o => o.status === 'synced')).toBe(true);
+    expect(flushed.every((o) => o.status === 'synced')).toBe(true);
     expect(repo.getPendingWriteCount()).toBe(0);
     expect(await repo.retryPendingWrites()).toBe(true);
 

@@ -47,7 +47,6 @@ const PasskeyAuthModalContent: React.FC<Omit<PasskeyAuthModalProps, 'isOpen'>> =
   isBusy,
   authError,
   currentRole,
-  theme = 'dark',
   onRegisterPasskey,
   onSignInWithPasskey,
   onCreateDemoFallback,
@@ -71,8 +70,7 @@ const PasskeyAuthModalContent: React.FC<Omit<PasskeyAuthModalProps, 'isOpen'>> =
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
-  const isDark = theme === 'dark';
-  const simPasskeys = passkeys.filter(p => p.isSimulatedFallback);
+  const simPasskeys = passkeys.filter((p) => p.isSimulatedFallback);
 
   const handleSubmitCreate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,7 +79,7 @@ const PasskeyAuthModalContent: React.FC<Omit<PasskeyAuthModalProps, 'isOpen'>> =
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/50 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="passkey-modal-title"
@@ -92,36 +90,27 @@ const PasskeyAuthModalContent: React.FC<Omit<PasskeyAuthModalProps, 'isOpen'>> =
         onClick={onClose}
         className="absolute inset-0 w-full h-full cursor-default"
       />
-      <div
-        className={`relative z-10 w-full max-w-xl rounded-2xl overflow-hidden border-2 shadow-2xl flex flex-col max-h-[92vh] ${
-          isDark
-            ? 'gaudi-mosaic-card border-cyan-500/40 text-white'
-            : 'bg-white border-amber-500/50 text-slate-900'
-        }`}
-      >
-        <CornerFlourish position="top-left" className="absolute top-2 left-2 z-10" size={32} />
-        <CornerFlourish position="top-right" className="absolute top-2 right-2 z-10" size={32} />
+      <div className="relative z-10 w-full max-w-xl rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-xl flex flex-col max-h-[92vh]">
+        <CornerFlourish position="top-left" />
+        <CornerFlourish position="top-right" />
 
         {/* Header */}
-        <div className="p-6 border-b border-cyan-500/20 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div
-              className={`p-2.5 rounded-xl border ${
-                isDark
-                  ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-300'
-                  : 'bg-amber-100 border-amber-400 text-amber-900'
-              }`}
-            >
+        <div className="p-5 sm:p-6 border-b border-[var(--border)] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="p-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--accent)] shrink-0">
               <KeyRound className="w-5 h-5" />
             </div>
-            <div>
-              <h2 id="passkey-modal-title" className="font-display font-bold text-lg">
+            <div className="min-w-0">
+              <h2
+                id="passkey-modal-title"
+                className="font-display font-medium text-lg text-[var(--text)]"
+              >
                 Passkeys & WebAuthn{' '}
                 {session.authenticated && session.verificationScope === 'server_spki_verified'
                   ? '[SERVER SPKI]'
                   : '[LOCAL_ONLY]'}
               </h2>
-              <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-slate-600'}`}>
+              <p className="text-xs text-[var(--text-secondary)]">
                 Без паролей · приватный ключ остаётся в TPM / Enclave устройства
               </p>
             </div>
@@ -130,7 +119,7 @@ const PasskeyAuthModalContent: React.FC<Omit<PasskeyAuthModalProps, 'isOpen'>> =
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer shrink-0"
             aria-label="Закрыть окно Passkey"
           >
             <X className="w-5 h-5" />
@@ -138,29 +127,23 @@ const PasskeyAuthModalContent: React.FC<Omit<PasskeyAuthModalProps, 'isOpen'>> =
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-5 overflow-y-auto">
+        <div className="p-5 sm:p-6 space-y-5 overflow-y-auto">
           {/* Honesty Notice */}
-          <div
-            className={`p-3 rounded-xl border text-xs flex items-start gap-2.5 ${
-              isDark
-                ? 'bg-cyan-950/30 border-cyan-500/30 text-cyan-200'
-                : 'bg-amber-50 border-amber-300 text-slate-700'
-            }`}
-          >
-            <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-emerald-400" />
+          <div className="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] text-xs text-[var(--text-secondary)] flex items-start gap-2.5">
+            <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[var(--success)]" />
             <div className="space-y-1">
-              <p className="font-medium">
+              <p className="font-medium text-[var(--text)]">
                 {capabilities.isSupported
                   ? capabilities.platformAuthenticatorAvailable
                     ? 'WebAuthn поддерживается этим устройством (биометрия / аппаратный ключ готовы).'
                     : 'WebAuthn API доступен (внешний ключ безопасности / системный Passkey + discoverable lookup).'
                   : `WebAuthn ограничен средой: ${capabilities.reason || 'недоступен в текущей песочнице.'}`}
               </p>
-              <p className="text-[11px] opacity-80">
-                Сервер{' '}
-                <span className="font-mono">/api/auth/webauthn/*</span> выдаёт одноразовый challenge с TTL и при наличии зарегистрированного SPKI-ключа подтверждает криптоподпись +{' '}
-                <span className="font-mono">HttpOnly</span> сессию (иначе остаётся честный режим{' '}
-                <span className="font-mono font-bold">LOCAL_ONLY</span>).
+              <p className="text-[11px]">
+                Сервер <span className="font-mono">/api/auth/webauthn/*</span> выдаёт одноразовый
+                challenge с TTL и при наличии зарегистрированного SPKI-ключа подтверждает
+                криптоподпись + <span className="font-mono">HttpOnly</span> сессию (иначе остаётся
+                честный режим <span className="font-mono font-semibold">LOCAL_ONLY</span>).
               </p>
             </div>
           </div>
@@ -168,43 +151,44 @@ const PasskeyAuthModalContent: React.FC<Omit<PasskeyAuthModalProps, 'isOpen'>> =
           {/* Active Session Banner */}
           {session.authenticated && (
             <div
-              className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+              className={`p-4 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                 session.authMethod === 'demo_passkey_sim'
-                  ? 'bg-red-950/30 border-red-500/40'
+                  ? 'bg-red-500/5 border-red-500/35'
                   : session.authMethod === 'webauthn_presence_only'
-                  ? 'bg-amber-950/30 border-amber-500/40'
-                  : 'bg-emerald-950/30 border-emerald-500/40'
+                    ? 'bg-amber-500/5 border-amber-500/35'
+                    : 'bg-emerald-500/5 border-emerald-500/35'
               }`}
             >
-              <div className="flex items-center gap-3">
-                <UserCheck className="w-5 h-5 text-emerald-400 shrink-0" />
-                <div>
+              <div className="flex items-center gap-3 min-w-0">
+                <UserCheck className="w-5 h-5 text-[var(--success)] shrink-0" />
+                <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-display font-bold text-sm">
+                    <span className="font-display font-medium text-base text-[var(--text)]">
                       {session.displayName ?? 'Guest'}
                     </span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 uppercase">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[var(--surface-muted)] text-[var(--text-secondary)] uppercase">
                       Роль: {session.role}
                     </span>
                     {session.verificationScope === 'server_spki_verified' &&
                       session.authMethod !== 'demo_passkey_sim' && (
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-900/70 text-emerald-200 border border-emerald-500/50 font-bold">
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-[var(--success)] border border-emerald-500/35 font-semibold">
                           SERVER SPKI + HTTPONLY
                         </span>
                       )}
                     {session.authMethod === 'demo_passkey_sim' && (
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-red-900/70 text-red-200 border border-red-500/50 font-bold">
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-red-500/15 text-[var(--danger)] border border-red-500/35 font-semibold">
                         [SIM] DEMO PREVIEW
                       </span>
                     )}
                     {session.authMethod === 'webauthn_presence_only' && (
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-900/70 text-amber-200 border border-amber-500/50 font-bold">
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-[var(--warning)] border border-amber-500/35 font-semibold">
                         PRESENCE ONLY · NO SPKI
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] font-mono text-gray-400 mt-0.5">
-                    ID: {session.credentialId?.slice(0, 18)}... · Scope: {session.verificationScope} · TTL до:{' '}
+                  <p className="text-[11px] font-mono text-[var(--text-muted)] mt-0.5 break-words">
+                    ID: {session.credentialId?.slice(0, 18)}... · Scope: {session.verificationScope}{' '}
+                    · TTL до:{' '}
                     {session.expiresAt ? new Date(session.expiresAt).toLocaleTimeString() : '—'}
                   </p>
                 </div>
@@ -214,7 +198,7 @@ const PasskeyAuthModalContent: React.FC<Omit<PasskeyAuthModalProps, 'isOpen'>> =
                 type="button"
                 disabled={isBusy}
                 onClick={() => void onSignOut()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition-colors cursor-pointer self-start sm:self-center disabled:opacity-50"
+                className="editorial-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium cursor-pointer self-start sm:self-center disabled:opacity-50"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Выйти</span>
@@ -224,8 +208,8 @@ const PasskeyAuthModalContent: React.FC<Omit<PasskeyAuthModalProps, 'isOpen'>> =
 
           {/* Error Feedback */}
           {authError && (
-            <div className="p-3 rounded-xl bg-red-950/40 border border-red-500/50 text-xs text-red-200 flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
+            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/35 text-xs text-[var(--danger)] flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{authError}</span>
             </div>
           )}
@@ -236,7 +220,7 @@ const PasskeyAuthModalContent: React.FC<Omit<PasskeyAuthModalProps, 'isOpen'>> =
               <div className="sm:col-span-2">
                 <label
                   htmlFor="passkey-display-name"
-                  className="block text-xs font-medium mb-1 opacity-80"
+                  className="block text-[11px] font-medium mb-1 text-[var(--text-secondary)]"
                 >
                   Имя профиля (Passkey label)
                 </label>
@@ -244,33 +228,25 @@ const PasskeyAuthModalContent: React.FC<Omit<PasskeyAuthModalProps, 'isOpen'>> =
                   id="passkey-display-name"
                   type="text"
                   value={displayName}
-                  onChange={e => setDisplayName(e.target.value)}
+                  onChange={(e) => setDisplayName(e.target.value)}
                   maxLength={48}
                   required
-                  className={`w-full px-3 py-2 text-xs rounded-lg border focus:outline-none ${
-                    isDark
-                      ? 'bg-[#0b0e18] border-cyan-500/30 text-white focus:border-cyan-400'
-                      : 'bg-white border-amber-300 text-slate-900 focus:border-amber-500'
-                  }`}
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="passkey-demo-role"
-                  className="block text-xs font-medium mb-1 opacity-80"
+                  className="block text-[11px] font-medium mb-1 text-[var(--text-secondary)]"
                 >
                   Превью-роль (UI)
                 </label>
                 <select
                   id="passkey-demo-role"
                   value={selectedRole}
-                  onChange={e => setSelectedRole(e.target.value as UserRole)}
-                  className={`w-full px-3 py-2 text-xs rounded-lg border focus:outline-none ${
-                    isDark
-                      ? 'bg-[#0b0e18] border-cyan-500/30 text-white'
-                      : 'bg-white border-amber-300 text-slate-900'
-                  }`}
+                  onChange={(e) => setSelectedRole(e.target.value as UserRole)}
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
                 >
                   <option value="client">Клиент</option>
                   <option value="master">Мастер (нужен инвайт)</option>
@@ -281,7 +257,7 @@ const PasskeyAuthModalContent: React.FC<Omit<PasskeyAuthModalProps, 'isOpen'>> =
             <div>
               <label
                 htmlFor="passkey-master-invite"
-                className="block text-xs font-medium mb-1 opacity-80"
+                className="block text-[11px] font-medium mb-1 text-[var(--text-secondary)]"
               >
                 Одноразовый инвайт-код мастера (опционально, назначается сервером)
               </label>
@@ -289,23 +265,19 @@ const PasskeyAuthModalContent: React.FC<Omit<PasskeyAuthModalProps, 'isOpen'>> =
                 id="passkey-master-invite"
                 type="password"
                 value={masterInviteCode}
-                onChange={e => setMasterInviteCode(e.target.value)}
+                onChange={(e) => setMasterInviteCode(e.target.value)}
                 maxLength={64}
                 placeholder="Оставьте пустым для роли client"
                 autoComplete="off"
-                className={`w-full px-3 py-2 text-xs rounded-lg border focus:outline-none ${
-                  isDark
-                    ? 'bg-[#0b0e18] border-cyan-500/30 text-white focus:border-cyan-400'
-                    : 'bg-white border-amber-300 text-slate-900 focus:border-amber-500'
-                }`}
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
               />
             </div>
 
-            <div className="flex flex-wrap gap-2.5 pt-1">
+            <div className="flex flex-wrap gap-2 pt-1">
               <button
                 type="submit"
                 disabled={isBusy || !capabilities.isSupported}
-                className="btn-vangogh-gold text-xs py-2.5 px-4 inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                className="editorial-btn-primary text-xs py-2.5 px-4 inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 <Fingerprint className="w-4 h-4" />
                 <span>{isBusy ? 'Запрос устройства...' : 'Создать WebAuthn Passkey'}</span>
@@ -316,11 +288,7 @@ const PasskeyAuthModalContent: React.FC<Omit<PasskeyAuthModalProps, 'isOpen'>> =
                   type="button"
                   disabled={isBusy}
                   onClick={() => void onSignInWithPasskey()}
-                  className={`px-4 py-2.5 rounded-xl text-xs font-semibold border transition-colors inline-flex items-center gap-2 cursor-pointer ${
-                    isDark
-                      ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-200 hover:bg-cyan-500/25'
-                      : 'bg-amber-50 border-amber-400 text-amber-900 hover:bg-amber-100'
-                  }`}
+                  className="editorial-btn-secondary px-4 py-2.5 text-xs font-medium inline-flex items-center gap-2 cursor-pointer"
                 >
                   <KeyRound className="w-3.5 h-3.5" />
                   <span>Проверить Passkey</span>
@@ -332,7 +300,7 @@ const PasskeyAuthModalContent: React.FC<Omit<PasskeyAuthModalProps, 'isOpen'>> =
                   type="button"
                   disabled={isBusy}
                   onClick={() => void onSignInDemoFallback(simPasskeys[0].id)}
-                  className="px-3.5 py-2.5 rounded-xl text-xs font-mono border border-amber-500/40 bg-amber-950/30 text-amber-200 hover:bg-amber-950/50 transition-colors cursor-pointer"
+                  className="px-3.5 py-2.5 rounded-lg text-xs font-mono border border-amber-500/35 bg-amber-500/10 text-[var(--warning)] hover:bg-amber-500/15 transition-colors cursor-pointer"
                 >
                   Войти с [SIM] ключом
                 </button>
@@ -342,7 +310,7 @@ const PasskeyAuthModalContent: React.FC<Omit<PasskeyAuthModalProps, 'isOpen'>> =
                 type="button"
                 disabled={isBusy}
                 onClick={() => void onCreateDemoFallback(displayName, selectedRole)}
-                className="px-3.5 py-2.5 rounded-xl text-xs font-mono border border-red-500/40 bg-red-950/30 text-red-200 hover:bg-red-950/50 transition-colors cursor-pointer"
+                className="px-3.5 py-2.5 rounded-lg text-xs font-mono border border-red-500/35 bg-red-500/10 text-[var(--danger)] hover:bg-red-500/15 transition-colors cursor-pointer"
               >
                 [SIM] Новый демо-ключ
               </button>
@@ -350,40 +318,40 @@ const PasskeyAuthModalContent: React.FC<Omit<PasskeyAuthModalProps, 'isOpen'>> =
           </form>
 
           {/* Registered Credentials Registry */}
-          <div className="space-y-2 pt-2 border-t border-white/10">
-            <h3 className="text-xs font-mono uppercase tracking-wider opacity-75">
+          <div className="space-y-2 pt-3 border-t border-[var(--border)]">
+            <h3 className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
               Публичные ключи в локальном реестре ({passkeys.length})
             </h3>
 
             {passkeys.length === 0 ? (
-              <p className="text-xs opacity-65 py-2">
-                Локальный реестр IndexedDB пуст (для уже созданного аппаратного ключа сработает discoverable lookup).
+              <p className="text-xs text-[var(--text-secondary)] py-2">
+                Локальный реестр IndexedDB пуст (для уже созданного аппаратного ключа сработает
+                discoverable lookup).
               </p>
             ) : (
               <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
-                {passkeys.map(pk => (
+                {passkeys.map((pk) => (
                   <div
                     key={pk.id}
-                    className={`p-3 rounded-xl border flex items-center justify-between gap-2 text-xs ${
-                      isDark
-                        ? 'bg-[#0b0e18]/80 border-white/10'
-                        : 'bg-amber-50/50 border-amber-200'
-                    }`}
+                    className="p-3 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] flex items-center justify-between gap-2 text-xs"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-semibold truncate">{pk.displayName}</span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 uppercase">
+                        <span className="font-medium text-[var(--text)] truncate">
+                          {pk.displayName}
+                        </span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] uppercase">
                           demo:{pk.role}
                         </span>
                         {pk.isSimulatedFallback && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-red-950/80 text-red-300 border border-red-500/40">
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-red-500/10 text-[var(--danger)] border border-red-500/35">
                             [SIM]
                           </span>
                         )}
                       </div>
-                      <p className="text-[10px] font-mono opacity-65 truncate mt-0.5">
-                        Credential: {pk.id.slice(0, 22)}... · RP: {pk.rpId} · Counter: {pk.signCount ?? 0}
+                      <p className="text-[10px] font-mono text-[var(--text-muted)] truncate mt-0.5">
+                        Credential: {pk.id.slice(0, 22)}... · RP: {pk.rpId} · Counter:{' '}
+                        {pk.signCount ?? 0}
                       </p>
                     </div>
 
@@ -391,7 +359,7 @@ const PasskeyAuthModalContent: React.FC<Omit<PasskeyAuthModalProps, 'isOpen'>> =
                       type="button"
                       disabled={isBusy}
                       onClick={() => void onRevokePasskey(pk.id)}
-                      className="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                      className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--danger)] hover:bg-red-500/10 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
                       title="Удалить ключ из реестра"
                       aria-label={`Удалить ключ ${pk.displayName}`}
                     >

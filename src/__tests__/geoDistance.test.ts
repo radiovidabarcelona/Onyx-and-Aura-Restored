@@ -11,8 +11,8 @@ describe('geoDistance calculation and formatting', () => {
   it('calculates known distance between Barcelona (Sagrada Família) and Plaça Catalunya accurately (~2.1 km)', () => {
     const sagradaLat = 41.4036;
     const sagradaLon = 2.1744;
-    const catalunyaLat = 41.3870;
-    const catalunyaLon = 2.1700;
+    const catalunyaLat = 41.387;
+    const catalunyaLon = 2.17;
 
     const distance = calculateDistanceKm(sagradaLat, sagradaLon, catalunyaLat, catalunyaLon);
     expect(distance).toBeGreaterThan(1.7);

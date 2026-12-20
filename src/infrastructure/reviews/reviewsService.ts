@@ -123,9 +123,7 @@ export async function submitServerBookingReview(
   if (!res.ok) {
     const err = (await res.json().catch(() => ({}))) as { code?: unknown; error?: unknown };
     const fallback =
-      typeof err.error === 'string'
-        ? err.error
-        : `Review submission rejected (${res.status}).`;
+      typeof err.error === 'string' ? err.error : `Review submission rejected (${res.status}).`;
     throw new Error(
       err.code ? translateServerErrorCode(err.code, fallback, params.language) : fallback
     );

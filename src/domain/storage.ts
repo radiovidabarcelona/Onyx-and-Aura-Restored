@@ -44,9 +44,7 @@ export type StorageEntry = readonly [StorageKey, unknown];
  * so transient read errors NEVER trigger seed overwrites of real user data.
  */
 export type StorageReadResult<T> =
-  | { status: 'ok'; value: T }
-  | { status: 'missing' }
-  | { status: 'unreadable'; error: string };
+  { status: 'ok'; value: T } | { status: 'missing' } | { status: 'unreadable'; error: string };
 
 /**
  * Abstract async key-value storage backend (IndexedDB in browser, Memory fallback in tests/SSR).

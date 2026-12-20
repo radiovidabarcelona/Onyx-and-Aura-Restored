@@ -15,10 +15,7 @@ import {
   SponsoredAd,
 } from '../types';
 import { IdentitySession, PasskeyCredentialRecord } from '../domain/identity';
-import {
-  defaultSalonRepository,
-  SalonRepository,
-} from '../infrastructure/storage/salonRepository';
+import { defaultSalonRepository, SalonRepository } from '../infrastructure/storage/salonRepository';
 
 export interface UseSalonBootstrapOptions {
   repository?: SalonRepository;
@@ -129,19 +126,15 @@ export function useSalonBootstrap({
   repository = defaultSalonRepository,
   onStorageError,
 }: UseSalonBootstrapOptions = {}) {
-  const [state, dispatch] = useReducer(
-    bootstrapReducer,
-    undefined,
-    (): BootstrapState => ({
-      bootstrapData: null,
-      resetEpoch: 0,
-      externalRevision: 0,
-      storageBackend: repository.getBackendKind(),
-      storageHealth: 'ok',
-      storageWarnings: [],
-      outbox: [],
-    })
-  );
+  const [state, dispatch] = useReducer(bootstrapReducer, undefined, (): BootstrapState => ({
+    bootstrapData: null,
+    resetEpoch: 0,
+    externalRevision: 0,
+    storageBackend: repository.getBackendKind(),
+    storageHealth: 'ok',
+    storageWarnings: [],
+    outbox: [],
+  }));
 
   const onStorageErrorRef = useRef(onStorageError);
   onStorageErrorRef.current = onStorageError;
@@ -166,12 +159,12 @@ export function useSalonBootstrap({
 
     repository
       .ensureSeededAndLoad()
-      .then(data => {
+      .then((data) => {
         if (active) {
           dispatch({ type: 'HYDRATE_INITIAL', data });
         }
       })
-      .catch(err => {
+      .catch((err) => {
         const msg = err instanceof Error ? err.message : String(err);
         console.warn('[LocalFirst] Bootstrap load failed:', err);
         if (active) {
@@ -184,7 +177,7 @@ export function useSalonBootstrap({
       debounceTimer = setTimeout(() => {
         repository
           .ensureSeededAndLoad()
-          .then(data => {
+          .then((data) => {
             if (active) {
               dispatch({ type: 'APPLY_EXTERNAL_SYNC', data });
             }
@@ -486,6 +479,29 @@ export function useSalonBootstrap({
     return flushed;
   }, [refreshHealthFromRepo, repository]);
 
+  const flushOutboxToServer = useCallback(async () => {
+    const pending = state.outbox.filter((entry) => entry.status === 'pending_sync');
+    if (pending.length === 0) return state.outbox;
+    const res = await fetch('/api/sync/outbox', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        mutations: pending.map((item) => ({
+          id: item.id,
+          entity: item.entity,
+          action: item.action,
+        })),
+      }),
+    });
+    if (!res.ok) {
+      throw new Error(`Server rejected outbox flush (${res.status}).`);
+    }
+    const flushed = await repository.flushOutboxLocalDemo();
+    refreshHealthFromRepo({ outbox: flushed });
+    return flushed;
+  }, [refreshHealthFromRepo, repository, state.outbox]);
+
   const exportQuarantinedJson = useCallback(async () => {
     return repository.exportQuarantinedData();
   }, [repository]);
@@ -498,7 +514,7 @@ export function useSalonBootstrap({
   const reviews: Review[] = state.bootstrapData?.reviews ?? [];
   const anchorPoints: ClientAnchorPoint[] = state.bootstrapData?.anchorPoints ?? [];
   const quarantineKeys: string[] = state.bootstrapData?.quarantineKeys ?? [];
-  const pendingOutboxCount = state.outbox.filter(entry => entry.status === 'pending_sync').length;
+  const pendingOutboxCount = state.outbox.filter((entry) => entry.status === 'pending_sync').length;
 
   return {
     bootstrapData: state.bootstrapData,
@@ -530,6 +546,7 @@ export function useSalonBootstrap({
     persistIdentitySession,
     resetAllToSeed,
     flushOutboxDemo,
+    flushOutboxToServer,
     exportQuarantinedJson,
   };
 }

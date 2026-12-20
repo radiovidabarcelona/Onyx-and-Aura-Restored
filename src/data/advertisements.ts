@@ -7,7 +7,8 @@ export const INITIAL_SPONSORED_ADS: SponsoredAd[] = [
     title: 'Marathon Champion 3 Pro Micro-Motor E-File',
     brandName: 'Saeyang Dental & Nail Tech',
     tagline: '35,000 RPM Zero-Vibration Diamond Prep',
-    description: 'The industry-standard Japanese precision micro-motor handpiece. Autoclavable chuck, digital speed governor, and twin-bearing whisper quiet motor.',
+    description:
+      'The industry-standard Japanese precision micro-motor handpiece. Autoclavable chuck, digital speed governor, and twin-bearing whisper quiet motor.',
     targetAudience: 'master',
     category: 'tools_supplies',
     bannerImage: '/assets/images/ad_lumina_chrome.jpg',
@@ -26,7 +27,8 @@ export const INITIAL_SPONSORED_ADS: SponsoredAd[] = [
     title: 'Melag & MicroSTOP Medical Dry Heat Autoclave',
     brandName: 'SterilPro Medical Systems',
     tagline: '100% Certified Dry-Air Sterilization',
-    description: 'Hospital-grade 200°C dry sterilization with Kraft bag indicator chambers. Zero instrument corrosion, automated digital certificates for your client trust ledger.',
+    description:
+      'Hospital-grade 200°C dry sterilization with Kraft bag indicator chambers. Zero instrument corrosion, automated digital certificates for your client trust ledger.',
     targetAudience: 'master',
     category: 'tools_supplies',
     bannerImage: '/assets/images/ad_valkyrie_drill.jpg',
@@ -45,7 +47,8 @@ export const INITIAL_SPONSORED_ADS: SponsoredAd[] = [
     title: 'Liquid Velvet 3D Chrome & Builder Jelly Flakes',
     brandName: 'Velvet Chrome Alchemy Labs',
     tagline: 'High-Density Stiletto Sculpting Gels',
-    description: 'Hyper-pigmented molten chrome gels, 99.8% reflective mirror topcoat, and odorless poly-acrylic hybrid formulas tested for 6-week runway retention.',
+    description:
+      'Hyper-pigmented molten chrome gels, 99.8% reflective mirror topcoat, and odorless poly-acrylic hybrid formulas tested for 6-week runway retention.',
     targetAudience: 'master',
     category: 'cosmetics',
     bannerImage: '/assets/images/ad_aurora_pigment.jpg',
@@ -64,7 +67,8 @@ export const INITIAL_SPONSORED_ADS: SponsoredAd[] = [
     title: 'SunUV 5 Plus Optical Hybrid Polymerization Lamp',
     brandName: 'SunUV Photon Instruments',
     tagline: '48W Low-Heat Painless Dual Wavelength',
-    description: 'Smart infra-red automatic motion sensor, 365+405nm optical distribution eliminates polymer burning sensation on sensitive client nail beds.',
+    description:
+      'Smart infra-red automatic motion sensor, 365+405nm optical distribution eliminates polymer burning sensation on sensitive client nail beds.',
     targetAudience: 'master',
     category: 'tools_supplies',
     bannerImage: '/assets/images/ad_tokyo_gels.jpg',
@@ -85,7 +89,8 @@ export const INITIAL_SPONSORED_ADS: SponsoredAd[] = [
     title: 'Atelier Royal Luxury Spa Lounge & Manicure Suite',
     brandName: 'Atelier Royal Wellness',
     tagline: 'Complimentary Prosecco & 24K Gold Paraffin Care',
-    description: 'Immerse in Barcelona’s premier organic manicure spa featuring warm botanical essential oils, hand reflexology, and private acoustic relaxation booths.',
+    description:
+      'Immerse in Barcelona’s premier organic manicure spa featuring warm botanical essential oils, hand reflexology, and private acoustic relaxation booths.',
     targetAudience: 'client',
     category: 'salon_spa',
     bannerImage: '/assets/images/ad_gilded_leaf.jpg',
@@ -104,7 +109,8 @@ export const INITIAL_SPONSORED_ADS: SponsoredAd[] = [
     title: 'Aura Japanese Glass Nail & Pedicure Lounge',
     brandName: 'Aura Omotesando Tokyo',
     tagline: 'Minimalist Tokyo Glass Finish & Matcha Tea Ritual',
-    description: 'Ultra-gentle dry Japanese cuticle treatment paired with translucent chromatic glass overlays. Includes calming organic Uji matcha ceremony.',
+    description:
+      'Ultra-gentle dry Japanese cuticle treatment paired with translucent chromatic glass overlays. Includes calming organic Uji matcha ceremony.',
     targetAudience: 'client',
     category: 'salon_spa',
     bannerImage: '/assets/images/ad_paris_couture.jpg',
@@ -123,7 +129,8 @@ export const INITIAL_SPONSORED_ADS: SponsoredAd[] = [
     title: 'Arch & Lash Architectural Beauty Studio',
     brandName: 'Arch & Brow Architecture',
     tagline: 'Same Suite Combo: Lashes + Nails in 90 Mins',
-    description: 'Located alongside certified Nailix masters. Book simultaneous 4D volume lash lifting and gel polish manicure in a synchronous dual-master session.',
+    description:
+      'Located alongside certified Nailix masters. Book simultaneous 4D volume lash lifting and gel polish manicure in a synchronous dual-master session.',
     targetAudience: 'client',
     category: 'salon_spa',
     bannerImage: '/assets/images/ad_trencadis_academy.jpg',

@@ -39,9 +39,10 @@ export function computeExactArtistRatingUpdate({
   newRating,
 }: ArtistRatingUpdateInput): ArtistRatingUpdateResult {
   const safeCount = Math.max(0, totalReviews);
-  const baseSum = typeof ratingSum === 'number' && Number.isFinite(ratingSum)
-    ? ratingSum
-    : currentRating * safeCount;
+  const baseSum =
+    typeof ratingSum === 'number' && Number.isFinite(ratingSum)
+      ? ratingSum
+      : currentRating * safeCount;
   const nextCount = safeCount + 1;
   const nextSum = Number((baseSum + newRating).toFixed(4));
   return {

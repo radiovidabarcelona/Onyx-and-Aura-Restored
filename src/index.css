@@ -1,387 +1,526 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+   Nailix Minimalist Beauty-Editorial Design System
+   - Warm porcelain light theme (default) + soft graphite dark theme
+   - Zero !important overrides, zero ornamental wallpapers, zero neon glow
+   - 2 + 1 fonts: Cormorant Garamond (display), Plus Jakarta Sans (body),
+     JetBrains Mono (tabular numerals, prices, IDs)
+   ============================================================================ */
+
+:root {
+  --bg: #faf9f7;
+  --surface: #ffffff;
+  --surface-muted: #f3f1ec;
+  --border: #e7e5e0;
+  --border-strong: #d6d3cb;
+  --text: #1c1917;
+  --text-secondary: #57534e;
+  --text-muted: #78716c;
+  --primary: #1c1917;
+  --primary-hover: #292524;
+  --primary-fg: #faf9f7;
+  --accent: #8c6d46;
+  --accent-soft: #f5efe6;
+  --danger: #9f3a32;
+  --success: #2f684e;
+  --warning: #8f5f1e;
+  --bg-pattern: none;
+  --header-accent: transparent;
+  --card-shadow: none;
+}
+
+.dark,
+[data-style='graphite'] {
+  --bg: #111110;
+  --surface: #1a1918;
+  --surface-muted: #22211f;
+  --border: #2a2826;
+  --border-strong: #3a3734;
+  --text: #f5f3ef;
+  --text-secondary: #c7c1b8;
+  --text-muted: #9e978d;
+  --primary: #f5f3ef;
+  --primary-hover: #e7e3db;
+  --primary-fg: #111110;
+  --accent: #c6a87c;
+  --accent-soft: #262018;
+  --danger: #e28378;
+  --success: #79b896;
+  --warning: #dfb06d;
+  --bg-pattern: none;
+  --header-accent: transparent;
+  --card-shadow: none;
+}
+
+/* Gaudí Mosaic: real full-bleed trencadís ceramic mosaic raster wallpaper */
+[data-style='gaudi'] {
+  --bg: #0c1629;
+  --surface: rgba(15, 29, 52, 0.88);
+  --surface-muted: rgba(24, 43, 74, 0.86);
+  --border: rgba(34, 195, 184, 0.36);
+  --border-strong: rgba(245, 183, 59, 0.52);
+  --text: #f6f9fd;
+  --text-secondary: #d4e1f2;
+  --text-muted: #a5bbd6;
+  --primary: #f5b73b;
+  --primary-hover: #f8c65e;
+  --primary-fg: #0c1629;
+  --accent: #2cd5c4;
+  --accent-soft: rgba(44, 213, 196, 0.16);
+  --danger: #fb7185;
+  --success: #34d399;
+  --warning: #f5b73b;
+  --bg-pattern:
+    linear-gradient(rgba(8, 17, 34, 0.32), rgba(8, 17, 34, 0.4)),
+    url('/assets/images/ornament_gaudi_mosaic.jpg');
+  --bg-pattern-size: cover;
+  --bg-pattern-position: center;
+  --bg-pattern-repeat: no-repeat;
+  --header-accent: linear-gradient(90deg, #22c3b8 0%, #38bdf8 48%, #f5b73b 100%);
+  --card-shadow: 0 12px 32px -12px rgba(2, 8, 22, 0.65);
+  --surface-blur: blur(12px);
+  --hero-panel-bg: rgba(11, 22, 42, 0.82);
+  --hero-panel-border: rgba(34, 195, 184, 0.35);
+  --hero-panel-padding: 2rem;
+}
+
+/* Starry Night: real full-bleed impasto oil swirl & gold filigree raster wallpaper */
+[data-style='vangogh'] {
+  --bg: #0f1b3d;
+  --surface: rgba(18, 32, 71, 0.88);
+  --surface-muted: rgba(26, 46, 98, 0.86);
+  --border: rgba(96, 165, 250, 0.36);
+  --border-strong: rgba(244, 201, 93, 0.52);
+  --text: #f7f9ff;
+  --text-secondary: #d7e0fa;
+  --text-muted: #a9bae8;
+  --primary: #f4c95d;
+  --primary-hover: #f7d67e;
+  --primary-fg: #0f1b3d;
+  --accent: #7cc0ff;
+  --accent-soft: rgba(124, 192, 255, 0.16);
+  --danger: #fca5a5;
+  --success: #6ee7b7;
+  --warning: #f4c95d;
+  --bg-pattern:
+    linear-gradient(rgba(10, 19, 48, 0.3), rgba(10, 19, 48, 0.38)),
+    url('/assets/images/ornament_vangogh_starry.jpg');
+  --bg-pattern-size: cover;
+  --bg-pattern-position: center;
+  --bg-pattern-repeat: no-repeat;
+  --header-accent: linear-gradient(90deg, #60a5fa 0%, #818cf8 45%, #f4c95d 100%);
+  --card-shadow: 0 14px 34px -14px rgba(4, 10, 32, 0.7);
+  --surface-blur: blur(12px);
+  --hero-panel-bg: rgba(13, 24, 58, 0.82);
+  --hero-panel-border: rgba(244, 201, 93, 0.38);
+  --hero-panel-padding: 2rem;
+}
+
+/* Emerald Jewel: real full-bleed malachite & gilded damask raster wallpaper */
+[data-style='emerald'] {
+  --bg: #091e1a;
+  --surface: rgba(14, 38, 33, 0.88);
+  --surface-muted: rgba(21, 54, 47, 0.86);
+  --border: rgba(232, 185, 92, 0.34);
+  --border-strong: rgba(52, 211, 153, 0.5);
+  --text: #f3faf8;
+  --text-secondary: #cce2dc;
+  --text-muted: #9ac2b7;
+  --primary: #e8b95c;
+  --primary-hover: #f0c978;
+  --primary-fg: #091e1a;
+  --accent: #34d399;
+  --accent-soft: rgba(52, 211, 153, 0.16);
+  --danger: #fb7185;
+  --success: #34d399;
+  --warning: #e8b95c;
+  --bg-pattern:
+    linear-gradient(rgba(6, 22, 18, 0.28), rgba(6, 22, 18, 0.36)),
+    url('/assets/images/ornament_emerald_botanical.jpg');
+  --bg-pattern-size: cover;
+  --bg-pattern-position: center;
+  --bg-pattern-repeat: no-repeat;
+  --header-accent: linear-gradient(90deg, #10b981 0%, #34d399 48%, #e8b95c 100%);
+  --card-shadow: 0 12px 32px -12px rgba(2, 14, 11, 0.65);
+  --surface-blur: blur(12px);
+  --hero-panel-bg: rgba(9, 28, 24, 0.82);
+  --hero-panel-border: rgba(232, 185, 92, 0.36);
+  --hero-panel-padding: 2rem;
+}
+
+/* Barcelona Mediterranean: real full-bleed terracotta & teal azulejo tile raster wallpaper */
+[data-style='terracotta'] {
+  --bg: #fff6ec;
+  --surface: rgba(255, 252, 248, 0.92);
+  --surface-muted: rgba(250, 236, 221, 0.9);
+  --border: rgba(200, 85, 61, 0.28);
+  --border-strong: rgba(14, 124, 123, 0.44);
+  --text: #2a1d15;
+  --text-secondary: #533a2b;
+  --text-muted: #785845;
+  --primary: #c8553d;
+  --primary-hover: #ae452f;
+  --primary-fg: #fffaf5;
+  --accent: #0e7c7b;
+  --accent-soft: rgba(14, 124, 123, 0.12);
+  --danger: #b42318;
+  --success: #0e7c7b;
+  --warning: #b45309;
+  --bg-pattern:
+    linear-gradient(rgba(255, 246, 236, 0.32), rgba(255, 246, 236, 0.4)),
+    url('/assets/images/ornament_barcelona_azulejo.jpg');
+  --bg-pattern-size: cover;
+  --bg-pattern-position: center;
+  --bg-pattern-repeat: no-repeat;
+  --header-accent: linear-gradient(90deg, #c8553d 0%, #f59e0b 52%, #0e7c7b 100%);
+  --card-shadow: 0 10px 28px -12px rgba(120, 56, 28, 0.24);
+  --surface-blur: blur(12px);
+  --hero-panel-bg: rgba(255, 251, 245, 0.88);
+  --hero-panel-border: rgba(200, 85, 61, 0.28);
+  --hero-panel-padding: 2rem;
+}
+
+/* Rose Atelier: real full-bleed watercolor rose & gold damask raster wallpaper */
+[data-style='sakura'] {
+  --bg: #fdf2f6;
+  --surface: rgba(255, 251, 253, 0.92);
+  --surface-muted: rgba(249, 229, 237, 0.9);
+  --border: rgba(214, 61, 124, 0.24);
+  --border-strong: rgba(142, 42, 85, 0.4);
+  --text: #2c1622;
+  --text-secondary: #5a3448;
+  --text-muted: #82556c;
+  --primary: #8e2a55;
+  --primary-hover: #742044;
+  --primary-fg: #fff8fb;
+  --accent: #d63d7c;
+  --accent-soft: rgba(214, 61, 124, 0.12);
+  --danger: #b42318;
+  --success: #1f6f54;
+  --warning: #a15c1a;
+  --bg-pattern:
+    linear-gradient(rgba(253, 242, 246, 0.2), rgba(253, 242, 246, 0.28)),
+    url('/assets/images/ornament_sakura_damask.jpg');
+  --bg-pattern-size: cover;
+  --bg-pattern-position: center;
+  --bg-pattern-repeat: no-repeat;
+  --header-accent: linear-gradient(90deg, #8e2a55 0%, #e04f87 52%, #a855f7 100%);
+  --card-shadow: 0 10px 28px -12px rgba(142, 42, 85, 0.2);
+  --surface-blur: blur(12px);
+  --hero-panel-bg: rgba(255, 250, 252, 0.88);
+  --hero-panel-border: rgba(214, 61, 124, 0.26);
+  --hero-panel-padding: 2rem;
+}
 
 @layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--text);
+    scroll-behavior: smooth;
+  }
+
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    font-family:
+      'Plus Jakarta Sans',
+      system-ui,
+      -apple-system,
+      sans-serif;
+    background-color: var(--bg);
+    background-image: var(--bg-pattern, none);
+    background-size: var(--bg-pattern-size, auto);
+    background-position: var(--bg-pattern-position, center);
+    background-repeat: var(--bg-pattern-repeat, repeat);
+    background-attachment: fixed;
+    color: var(--text);
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition:
+      background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 200ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  body.theme-dark {
-    background-color: #07080e;
-    color: #edeef2;
-    background-image: 
-      linear-gradient(rgba(7, 8, 14, 0.88), rgba(7, 8, 14, 0.94)),
-      url('/assets/images/bg_ornament_dark_1790127006702.jpg');
-    background-size: cover, 700px;
-    background-attachment: fixed;
+  .dark body {
+    letter-spacing: 0.005em;
   }
 
-  body.theme-light {
-    background-color: #f6f3eb;
-    color: #0f172a;
-    background-image: 
-      linear-gradient(rgba(246, 243, 235, 0.90), rgba(246, 243, 235, 0.96)),
-      url('/assets/images/bg_ornament_light_1790127019356.jpg');
-    background-size: cover, 700px;
-    background-attachment: fixed;
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    letter-spacing: -0.015em;
   }
 
-  h1, h2, h3, .font-display {
-    font-family: 'Syne', sans-serif;
-  }
   .font-mono {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 }
 
-/* Custom scrollbar styling with iridescent jewel shimmer */
+/* Subtle scrollbar matching active theme */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #d4af37 0%, #00f3ff 50%, #d946ef 100%);
+  background: var(--border-strong);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #fcd34d 0%, #38bdf8 50%, #f43f5e 100%);
+  background: var(--text-muted);
 }
 
-/* Luxury Ornament & Wallpaper Classes */
-.bg-starry-canvas {
-  background-attachment: fixed;
+/* Clean flat editorial surfaces (frosted glass depth on raster ornament themes) */
+.editorial-surface {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  color: var(--text);
+  box-shadow: var(--card-shadow, none);
+  backdrop-filter: var(--surface-blur, none);
+  -webkit-backdrop-filter: var(--surface-blur, none);
 }
 
-/* Wallpaper Themes */
-.app-wallpaper-damask-dark {
-  background-image: 
-    radial-gradient(circle at 50% 20%, rgba(245, 158, 11, 0.09) 0%, transparent 60%),
-    linear-gradient(rgba(7, 8, 14, 0.88), rgba(7, 8, 14, 0.95)),
-    url('/assets/images/bg_ornament_dark_1790127006702.jpg');
-  background-size: auto, auto, 520px auto;
-  background-repeat: repeat;
-  background-attachment: fixed;
+.hero-copy-surface {
+  background-color: var(--hero-panel-bg, transparent);
+  border: 1px solid var(--hero-panel-border, transparent);
+  border-radius: 1rem;
+  padding: var(--hero-panel-padding, 0);
+  backdrop-filter: var(--surface-blur, none);
+  -webkit-backdrop-filter: var(--surface-blur, none);
+  box-shadow: var(--card-shadow, none);
 }
 
-.app-wallpaper-damask-light {
-  background-image: 
-    radial-gradient(circle at 50% 20%, rgba(217, 119, 6, 0.06) 0%, transparent 60%),
-    linear-gradient(rgba(248, 246, 240, 0.90), rgba(248, 246, 240, 0.96)),
-    url('/assets/images/bg_ornament_light_1790127019356.jpg');
-  background-size: auto, auto, 520px auto;
-  background-repeat: repeat;
-  background-attachment: fixed;
+.section-header-surface {
+  background-color: var(--hero-panel-bg, transparent);
+  border: 1px solid var(--hero-panel-border, transparent);
+  border-radius: 1rem;
+  padding: calc(var(--hero-panel-padding, 0px) * 0.65) var(--hero-panel-padding, 0px);
+  backdrop-filter: var(--surface-blur, none);
+  -webkit-backdrop-filter: var(--surface-blur, none);
+  box-shadow: var(--card-shadow, none);
 }
 
-.app-wallpaper-filigree-dark {
-  background-image: 
-    radial-gradient(circle at 50% 30%, rgba(56, 189, 248, 0.08) 0%, transparent 65%),
-    linear-gradient(rgba(7, 8, 14, 0.89), rgba(7, 8, 14, 0.96)),
-    url('/assets/images/frame_ornament_border_1790127030568.jpg');
-  background-size: auto, auto, 640px auto;
-  background-repeat: repeat;
-  background-attachment: fixed;
+.portfolio-card-surface {
+  background-color: var(--hero-panel-bg, transparent);
+  border: 1px solid var(--hero-panel-border, transparent);
+  border-radius: 1rem;
+  padding: calc(var(--hero-panel-padding, 0px) * 0.4);
+  backdrop-filter: var(--surface-blur, none);
+  -webkit-backdrop-filter: var(--surface-blur, none);
+  box-shadow: var(--card-shadow, none);
 }
 
-.app-wallpaper-filigree-light {
-  background-image: 
-    radial-gradient(circle at 50% 30%, rgba(2, 132, 199, 0.06) 0%, transparent 65%),
-    linear-gradient(rgba(248, 246, 240, 0.91), rgba(248, 246, 240, 0.97)),
-    url('/assets/images/bg_ornament_light_1790127019356.jpg');
-  background-size: auto, auto, 640px auto;
-  background-repeat: repeat;
-  background-attachment: fixed;
+.section-kicker-surface {
+  display: inline-block;
+  background-color: var(--hero-panel-bg, transparent);
+  border-radius: 0.5rem;
+  padding: calc(var(--hero-panel-padding, 0px) * 0.14) calc(var(--hero-panel-padding, 0px) * 0.35);
+  backdrop-filter: var(--surface-blur, none);
+  -webkit-backdrop-filter: var(--surface-blur, none);
 }
 
-.app-wallpaper-mosaic-dark {
-  background-image: 
-    radial-gradient(circle at 50% 30%, rgba(217, 70, 239, 0.07) 0%, transparent 65%),
-    linear-gradient(rgba(7, 8, 14, 0.88), rgba(7, 8, 14, 0.95)),
-    url('/assets/images/button_ornament_texture_1790127041006.jpg');
-  background-size: auto, auto, 480px auto;
-  background-repeat: repeat;
-  background-attachment: fixed;
+.theme-header-accent {
+  background-image: var(--header-accent, none);
 }
 
-.app-wallpaper-mosaic-light {
-  background-image: 
-    radial-gradient(circle at 50% 30%, rgba(217, 119, 6, 0.06) 0%, transparent 65%),
-    linear-gradient(rgba(248, 246, 240, 0.91), rgba(248, 246, 240, 0.97)),
-    url('/assets/images/bg_ornament_light_1790127019356.jpg');
-  background-size: auto, auto, 480px auto;
-  background-repeat: repeat;
-  background-attachment: fixed;
+.editorial-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1;
+  padding: 0.7rem 1.35rem;
+  border-radius: 0.625rem;
+  background-color: var(--primary);
+  color: var(--primary-fg);
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 150ms ease;
 }
 
-.app-wallpaper-minimal-dark {
-  background-color: #07080e;
+.editorial-btn-primary:hover {
+  background-color: var(--primary-hover);
 }
 
+.editorial-btn-primary:active {
+  transform: scale(0.985);
+}
+
+.editorial-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1;
+  padding: 0.7rem 1.35rem;
+  border-radius: 0.625rem;
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.editorial-btn-secondary:hover {
+  background-color: var(--surface-muted);
+  border-color: var(--text-muted);
+}
+
+.editorial-btn-secondary:active {
+  transform: scale(0.985);
+}
+
+/* Harmonized clean aliases for legacy secondary workspace modules (zero neon / zero !important) */
+.bg-starry-canvas,
+.app-wallpaper-damask-dark,
+.app-wallpaper-damask-light,
+.app-wallpaper-filigree-dark,
+.app-wallpaper-filigree-light,
+.app-wallpaper-mosaic-dark,
+.app-wallpaper-mosaic-light,
+.app-wallpaper-minimal-dark,
 .app-wallpaper-minimal-light {
-  background-color: #f8f6f0;
+  background-color: var(--bg);
+  background-image: none;
 }
 
-/* Mosaic & Filigree Card Effect with Shimmer Ribbon */
 .gaudi-mosaic-card,
 .ornament-card {
   position: relative;
-  border-radius: 1.25rem;
-  backdrop-filter: blur(16px);
+  border-radius: 1rem;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
   overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.theme-dark .gaudi-mosaic-card,
-.theme-dark .ornament-card {
-  background: linear-gradient(145deg, rgba(16, 20, 31, 0.92) 0%, rgba(10, 12, 20, 0.96) 100%);
-  border: 1px solid rgba(0, 243, 255, 0.28);
-  box-shadow: 
-    0 10px 30px -10px rgba(0, 0, 0, 0.7),
-    inset 0 1px 1px rgba(255, 255, 255, 0.15),
-    0 0 20px -5px rgba(0, 243, 255, 0.08);
-}
-
-.theme-light .gaudi-mosaic-card,
-.theme-light .ornament-card {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(252, 249, 240, 0.98) 100%) !important;
-  border: 1px solid rgba(217, 119, 6, 0.35) !important;
-  box-shadow: 
-    0 12px 30px -10px rgba(180, 83, 9, 0.15),
-    inset 0 1px 1px rgba(255, 255, 255, 1),
-    0 0 15px -3px rgba(14, 165, 233, 0.12) !important;
-  color: #0f172a !important;
-}
-
-.gaudi-mosaic-card::before,
-.ornament-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #00f3ff, #d946ef, #fbbf24, #10b981, #00f3ff);
-  background-size: 200% 100%;
-  animation: trencadisShimmer 8s linear infinite;
-  z-index: 2;
-}
-
-@keyframes trencadisShimmer {
-  0% { background-position: 0% 50%; }
-  100% { background-position: 200% 50%; }
-}
-
-/* Raster Frame Ornament Trim */
-.raster-ornament-frame {
-  position: relative;
-  border: 3px solid transparent;
-  border-image-source: url('/assets/images/frame_ornament_border_1790127030568.jpg');
-  border-image-slice: 40;
-  border-image-repeat: round;
-}
-
-/* Glowing Neon Button Textured with Ornament */
-.btn-starry-neon {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  padding: 0.65rem 1.4rem;
-  border-radius: 0.85rem;
-  color: #ffffff !important;
-  background-image: 
-    linear-gradient(rgba(15, 23, 42, 0.75), rgba(30, 27, 75, 0.85)),
-    url('/assets/images/button_ornament_texture_1790127041006.jpg');
-  background-size: cover;
-  background-position: center;
-  border: 1px solid rgba(0, 243, 255, 0.55);
-  box-shadow: 
-    0 4px 15px rgba(0, 243, 255, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 0 12px rgba(217, 70, 239, 0.25);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  cursor: pointer;
-  overflow: hidden;
-}
-
-.btn-starry-neon:hover {
-  transform: translateY(-2px) scale(1.02);
-  border-color: #00f3ff;
-  box-shadow: 
-    0 8px 25px rgba(0, 243, 255, 0.45),
-    0 0 20px rgba(217, 70, 239, 0.4);
-}
-
-/* Gilded 24K Gold Button with Ornament Ribbon Texture */
 .btn-vangogh-gold,
 .btn-ornament-gold {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 0.7rem 1.5rem;
-  border-radius: 0.85rem;
-  color: #1c1917 !important;
-  background-image: 
-    linear-gradient(rgba(251, 191, 36, 0.88), rgba(217, 119, 6, 0.94)),
-    url('/assets/images/button_ornament_texture_1790127041006.jpg');
-  background-size: cover;
-  background-position: center;
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow: 
-    0 4px 20px rgba(245, 158, 11, 0.45),
-    inset 0 1px 1px rgba(255, 255, 255, 0.8);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 0.625rem;
+  background-color: var(--primary);
+  color: var(--primary-fg);
+  border: 1px solid transparent;
   cursor: pointer;
+  transition:
+    background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 150ms ease;
 }
 
 .btn-vangogh-gold:hover,
 .btn-ornament-gold:hover {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 
-    0 8px 30px rgba(245, 158, 11, 0.6),
-    0 0 18px rgba(251, 191, 36, 0.6);
+  background-color: var(--primary-hover);
 }
 
-/* Royal Organic Ornament Pill/Badge */
+.btn-starry-neon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-weight: 500;
+  font-size: 0.8125rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 0.625rem;
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+  transition:
+    background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-starry-neon:hover {
+  background-color: var(--surface-muted);
+}
+
 .gaudi-organic-tag,
 .royal-ornament-tag {
-  background: linear-gradient(135deg, rgba(30, 27, 75, 0.8) 0%, rgba(15, 23, 42, 0.8) 100%);
-  border: 1px solid rgba(217, 70, 239, 0.35);
-  border-radius: 9999px;
-  padding: 0.3rem 0.85rem;
+  display: inline-flex;
+  align-items: center;
   font-size: 0.75rem;
   font-weight: 500;
-  color: #e2e8f0;
-  backdrop-filter: blur(8px);
+  color: var(--text-secondary);
 }
 
-.theme-light .gaudi-organic-tag,
-.theme-light .royal-ornament-tag {
-  background: linear-gradient(135deg, rgba(254, 243, 199, 0.95) 0%, rgba(253, 230, 138, 0.95) 100%) !important;
-  border: 1px solid rgba(217, 119, 6, 0.5) !important;
-  color: #78350f !important;
-  font-weight: 700 !important;
+/* Ensure crisp motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-/* ========================================================
-   GLOBAL LIGHT THEME HIGH-CONTRAST & READABILITY GUARANTEES
-   ======================================================== */
-
-.theme-light h1,
-.theme-light h2,
-.theme-light h3,
-.theme-light h4,
-.theme-light h5,
-.theme-light h6 {
-  color: #090d16 !important;
+/* OpenStreetMap + Leaflet integration styles */
+.nailix-leaflet-div-icon {
+  background: transparent;
+  border: none;
 }
 
-/* Text overrides in light theme */
-.theme-light .text-white {
-  color: #0f172a !important;
-}
-.theme-light .text-gray-100,
-.theme-light .text-gray-200,
-.theme-light .text-gray-300,
-.theme-light .text-slate-100,
-.theme-light .text-slate-200,
-.theme-light .text-slate-300 {
-  color: #1e293b !important;
-}
-.theme-light .text-gray-400,
-.theme-light .text-slate-400 {
-  color: #475569 !important;
-}
-.theme-light .text-gray-500,
-.theme-light .text-slate-500 {
-  color: #64748b !important;
+.nailix-osm-dark .leaflet-tile-pane {
+  filter: invert(96%) hue-rotate(180deg) brightness(95%) contrast(92%);
 }
 
-/* High contrast accent colors for light theme */
-.theme-light .text-cyan-300,
-.theme-light .text-cyan-400 {
-  color: #0284c7 !important; /* sky-600 */
-}
-.theme-light .text-amber-300,
-.theme-light .text-amber-400 {
-  color: #b45309 !important; /* amber-700 */
-}
-.theme-light .text-fuchsia-300,
-.theme-light .text-fuchsia-400 {
-  color: #9333ea !important; /* purple-600 */
-}
-.theme-light .text-emerald-300,
-.theme-light .text-emerald-400 {
-  color: #047857 !important; /* emerald-700 */
+.nailix-osm-dark .leaflet-control-attribution {
+  background: rgba(17, 17, 16, 0.88);
+  color: #a8a29e;
 }
 
-/* Soft, readable card containers and panels in light theme */
-.theme-light .bg-black\/30,
-.theme-light .bg-black\/40,
-.theme-light .bg-black\/50,
-.theme-light .bg-black\/60,
-.theme-light .bg-black\/70,
-.theme-light .bg-black\/75,
-.theme-light .bg-\[\#07080e\],
-.theme-light .bg-\[\#070912\],
-.theme-light .bg-\[\#070913\],
-.theme-light .bg-\[\#0a0d18\],
-.theme-light .bg-\[\#0c101c\],
-.theme-light .bg-\[\#0e1220\],
-.theme-light .bg-\[\#0f1423\] {
-  background-color: rgba(255, 255, 255, 0.95) !important;
-  border-color: rgba(217, 119, 6, 0.25) !important;
+.nailix-osm-dark .leaflet-control-attribution a {
+  color: #c6a87c;
 }
 
-/* Light theme input fields, textareas and selects */
-.theme-light input,
-.theme-light textarea,
-.theme-light select {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-  border-color: #cbd5e1 !important;
-}
-.theme-light input::placeholder,
-.theme-light textarea::placeholder {
-  color: #94a3b8 !important;
+.nailix-osm-popup .leaflet-popup-content-wrapper,
+.nailix-osm-popup .leaflet-popup-tip {
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 0.75rem;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
 }
 
-/* Modals and backdrop sheets in light mode */
-.theme-light .bg-black\/80,
-.theme-light .bg-black\/85,
-.theme-light .bg-black\/90 {
-  background-color: rgba(15, 23, 42, 0.6) !important;
-}
-
-/* Maintain pure contrast on buttons and active badges in light theme */
-.theme-light .btn-starry-neon,
-.theme-light .btn-starry-neon * {
-  color: #ffffff !important;
-}
-.theme-light .btn-vangogh-gold,
-.theme-light .btn-vangogh-gold * {
-  color: #1c1917 !important;
-}
-.theme-light .bg-rose-500,
-.theme-light .bg-rose-600,
-.theme-light .bg-emerald-600,
-.theme-light .bg-blue-600,
-.theme-light .bg-cyan-600 {
-  color: #ffffff !important;
-}
-.theme-light .bg-rose-500 *,
-.theme-light .bg-rose-600 *,
-.theme-light .bg-emerald-600 *,
-.theme-light .bg-blue-600 *,
-.theme-light .bg-cyan-600 * {
-  color: #ffffff !important;
+.nailix-osm-popup .leaflet-popup-content {
+  margin: 10px 12px;
 }

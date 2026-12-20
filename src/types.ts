@@ -1,6 +1,6 @@
 export type RecordOrigin = 'seed' | 'user';
 
-export type ServiceCategory = 
+export type ServiceCategory =
   | 'Sculptural 3D Chrome'
   | 'Japanese Glass Aura'
   | 'Russian E-File Precision'
@@ -92,6 +92,9 @@ export interface Artist {
 
 export type ThemeMode = 'dark' | 'light';
 
+export type StyleThemeId =
+  'porcelain' | 'graphite' | 'gaudi' | 'vangogh' | 'terracotta' | 'sakura' | 'emerald';
+
 export type AnchorCategory = 'home' | 'work' | 'club' | 'cafe' | 'gym' | 'studio' | 'custom';
 
 export const MAX_CLIENT_ANCHORS = 10;
@@ -150,6 +153,7 @@ export interface Appointment {
   cryptoEquivalent?: string;
   date: string; // YYYY-MM-DD
   timeSlot: string; // e.g. "14:00"
+  durationMinutes?: number;
   status: 'pending' | 'escrow_locked' | 'confirmed' | 'completed' | 'cancelled';
   escrowTxHash?: string;
   remindersEnabled: boolean;
@@ -200,7 +204,8 @@ export interface CryptoCloudState {
   totalSyncedBlocks: number;
   localBufferedChunks: number;
   storageUsedKB: number;
-  encryptionMode: 'Local Session JSON [SIM]' | 'Hardware Enclave [SIM]';
+  encryptionMode:
+    'Web Crypto AES-GCM Vault' | 'Local Session JSON [SIM]' | 'Hardware Enclave [SIM]';
   autoBackupIntervalHours: number;
   lastBackupTimestamp: string;
 }
@@ -216,3 +221,76 @@ export interface SystemNotification {
 
 export type WallpaperTheme = 'damask' | 'filigree' | 'mosaic' | 'minimal';
 
+export interface FriendJurorRecord {
+  id: string;
+  name: string;
+  handle: string;
+  trustWeight: number;
+  status: 'active' | 'invited';
+  joinedAt: string;
+}
+
+export interface ModerationCaseRecord {
+  id: string;
+  targetTitle: string;
+  targetArtist: string;
+  targetImage: string;
+  reason: string;
+  submittedBy: string;
+  submittedAt: string;
+  approvalsCount: number;
+  rejectionsCount: number;
+  quorumNeeded: number;
+  status: 'voting' | 'approved_kept' | 'removed_spam';
+}
+
+export interface ServerReminderRecord {
+  id: string;
+  bookingReferenceId: string;
+  artistName: string;
+  serviceName: string;
+  clientName: string;
+  clientPhone?: string;
+  channel: 'push' | 'webhook_sms';
+  scheduledForIso: string;
+  createdAt: string;
+  triggeredAt?: string;
+  status: 'scheduled' | 'delivered' | 'cancelled';
+}
+
+export interface ServerAuditLedgerEntry {
+  index: number;
+  id: string;
+  eventType: string;
+  summary: string;
+  payloadHash: string;
+  prevHash: string;
+  entryHash: string;
+  timestamp: string;
+}
+
+export interface InstagramMediaItem {
+  id: string;
+  caption?: string;
+  media_type: 'IMAGE' | 'CAROUSEL_ALBUM' | 'VIDEO';
+  media_url: string;
+  permalink?: string;
+  timestamp?: string;
+  username?: string;
+}
+
+export interface CryptoDepositRecord {
+  id: string;
+  bookingReferenceId: string;
+  artistId: string;
+  artistName: string;
+  serviceId: string;
+  serviceName: string;
+  amountUsd: number;
+  chainIdHex: string;
+  payerAddress: string;
+  recipientAddress: string;
+  txHash: string;
+  valueWeiHex: string;
+  recordedAt: string;
+}

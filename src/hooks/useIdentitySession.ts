@@ -56,9 +56,7 @@ export function useIdentitySession({
     if (externalRevision > 0) {
       setPasskeys(initialPasskeys);
       setSession(
-        isIdentitySessionExpired(initialSession)
-          ? { ...DEFAULT_ANONYMOUS_SESSION }
-          : initialSession
+        isIdentitySessionExpired(initialSession) ? { ...DEFAULT_ANONYMOUS_SESSION } : initialSession
       );
     }
   }, [externalRevision, initialPasskeys, initialSession]);
@@ -74,7 +72,7 @@ export function useIdentitySession({
   useEffect(() => {
     let active = true;
     detectWebAuthnSupport()
-      .then(report => {
+      .then((report) => {
         if (active) {
           setCapabilities(report);
         }
@@ -86,6 +84,40 @@ export function useIdentitySession({
       active = false;
     };
   }, []);
+
+  // Reconcile server-backed Passkey state on startup / external restore (cookie may have expired or server restarted)
+  useEffect(() => {
+    if (!session.authenticated || session.verificationScope !== 'server_spki_verified') {
+      return;
+    }
+    let active = true;
+    fetchServerIdentitySessionStatus()
+      .then((serverStatus) => {
+        if (!active || !serverStatus.serverReachable) return;
+        const matchesServer =
+          serverStatus.authenticated &&
+          (!session.credentialId || serverStatus.credentialId === session.credentialId);
+        if (!matchesServer) {
+          const anonymous: IdentitySession = { ...DEFAULT_ANONYMOUS_SESSION };
+          setSession(anonymous);
+          onRoleSynced?.('client');
+          void onPersistSession?.(anonymous, 'IDENTITY_SERVER_SESSION_DESYNC').catch(
+            () => undefined
+          );
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      active = false;
+    };
+  }, [
+    onPersistSession,
+    onRoleSynced,
+    session.authenticated,
+    session.credentialId,
+    session.verificationScope,
+  ]);
 
   // Periodic local TTL expiration check (L-04)
   useEffect(() => {
@@ -122,8 +154,8 @@ export function useIdentitySession({
       const authMethod = cred.isSimulatedFallback
         ? ('demo_passkey_sim' as const)
         : signatureVerified || isNewRegistration
-        ? ('webauthn_passkey' as const)
-        : ('webauthn_presence_only' as const);
+          ? ('webauthn_passkey' as const)
+          : ('webauthn_presence_only' as const);
 
       const nextSession: IdentitySession = {
         authenticated: true,
@@ -177,12 +209,7 @@ export function useIdentitySession({
           serverStatus.credentialId === created.id &&
           serverStatus.verificationScope === 'server_spki_verified';
 
-        await commitSession(
-          created,
-          true,
-          Boolean(created.publicKeySpkiBase64Url),
-          isServerBacked
-        );
+        await commitSession(created, true, Boolean(created.publicKeySpkiBase64Url), isServerBacked);
 
         onNotify?.(
           formatAppMessage(
@@ -223,7 +250,7 @@ export function useIdentitySession({
 
       const nextPasskeys = discoveredNew
         ? [credential, ...passkeys]
-        : passkeys.map(c => (c.id === credential.id ? credential : c));
+        : passkeys.map((c) => (c.id === credential.id ? credential : c));
 
       await onPersistPasskeys?.(nextPasskeys, 'PASSKEY_ASSERTION_USED', {
         credentialId: credential.id,
@@ -234,12 +261,7 @@ export function useIdentitySession({
       setPasskeys(nextPasskeys);
 
       const serverOk = serverStubVerification.cryptographicServerVerified;
-      await commitSession(
-        credential,
-        false,
-        verification === 'signature_verified',
-        serverOk
-      );
+      await commitSession(credential, false, verification === 'signature_verified', serverOk);
 
       const detail = formatAppMessage(
         verification === 'signature_verified'
@@ -254,8 +276,8 @@ export function useIdentitySession({
           serverOk
             ? 'identity.signin_server_title'
             : verification === 'signature_verified'
-            ? 'identity.signin_local_sig_title'
-            : 'identity.signin_local_presence_title',
+              ? 'identity.signin_local_sig_title'
+              : 'identity.signin_local_presence_title',
           {},
           language
         ),
@@ -325,7 +347,7 @@ export function useIdentitySession({
       setAuthError(null);
       try {
         const demoCred = authenticateDemoPasskeySim(passkeys, preferredId, language);
-        const nextPasskeys = passkeys.map(c => (c.id === demoCred.id ? demoCred : c));
+        const nextPasskeys = passkeys.map((c) => (c.id === demoCred.id ? demoCred : c));
 
         await onPersistPasskeys?.(nextPasskeys, 'DEMO_PASSKEY_SIM_SIGNIN', {
           credentialId: demoCred.id,
@@ -384,7 +406,7 @@ export function useIdentitySession({
       setIsBusy(true);
       setAuthError(null);
       try {
-        const nextPasskeys = passkeys.filter(c => c.id !== credentialId);
+        const nextPasskeys = passkeys.filter((c) => c.id !== credentialId);
         await onPersistPasskeys?.(nextPasskeys, 'PASSKEY_REVOKED', { credentialId });
         setPasskeys(nextPasskeys);
 

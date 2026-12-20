@@ -34,7 +34,7 @@ describe('Sprint 3.2 — Local-First Resilience & Integrity Tests (Kolyan L-01 .
     for (let i = 0; i < 105; i++) {
       await repo.enqueueOutboxMutation('appointments', `A${i}`, { appointmentId: `id-${i}` });
     }
-    const pending = (await repo.getOutbox()).filter(m => m.status === 'pending_sync');
+    const pending = (await repo.getOutbox()).filter((m) => m.status === 'pending_sync');
     expect(pending.length).toBe(105);
   });
 
@@ -49,7 +49,7 @@ describe('Sprint 3.2 — Local-First Resilience & Integrity Tests (Kolyan L-01 .
     adapter.failSetOn = 'chats';
     await repo.saveChats([]);
 
-    const actions = (await repo.getOutbox()).map(m => m.action);
+    const actions = (await repo.getOutbox()).map((m) => m.action);
     expect(actions).toContain('PRE');
     expect(repo.getHealthReport().health).toBe('degraded');
     expect(repo.getBackendKind()).toBe('memory');
@@ -90,17 +90,19 @@ describe('Sprint 3.2 — Local-First Resilience & Integrity Tests (Kolyan L-01 .
 
     // Simulate single read error on `chats` during next boot
     adapter.failGetOn = 'chats';
-    const rebootRepo = new SalonRepository(new ResilientStorageAdapter(adapter, { retryDelayMs: 1, maxRetries: 1 }));
+    const rebootRepo = new SalonRepository(
+      new ResilientStorageAdapter(adapter, { retryDelayMs: 1, maxRetries: 1 })
+    );
     const loaded = await rebootRepo.ensureSeededAndLoad();
 
-    expect(loaded.appointments.some(a => a.id === 'REAL-USER-BOOKING')).toBe(true);
+    expect(loaded.appointments.some((a) => a.id === 'REAL-USER-BOOKING')).toBe(true);
     expect(Array.isArray(loaded.chats)).toBe(true);
     expect(loaded.warnings.length).toBeGreaterThan(0);
 
     // Subsequent primary reads recover when transient read failure disappears
     adapter.failGetOn = null;
     const recovered = await rebootRepo.ensureSeededAndLoad();
-    expect(recovered.appointments.some(a => a.id === 'REAL-USER-BOOKING')).toBe(true);
+    expect(recovered.appointments.some((a) => a.id === 'REAL-USER-BOOKING')).toBe(true);
   });
 
   it('L-06: malformed collections degrade cleanly to per-collection seed fallback with warnings', async () => {
@@ -112,8 +114,8 @@ describe('Sprint 3.2 — Local-First Resilience & Integrity Tests (Kolyan L-01 .
 
     expect(Array.isArray(data.appointments)).toBe(true);
     expect(Array.isArray(data.reviews)).toBe(true);
-    expect(data.warnings.some(w => w.includes('appointments'))).toBe(true);
-    expect(data.warnings.some(w => w.includes('reviews'))).toBe(true);
+    expect(data.warnings.some((w) => w.includes('appointments'))).toBe(true);
+    expect(data.warnings.some((w) => w.includes('reviews'))).toBe(true);
   });
 
   it('L-06: future schemaVersion (> SALON_SCHEMA_VERSION) enters read-only protection and does not echo v99', async () => {
@@ -198,9 +200,9 @@ describe('Sprint 3.2 — Local-First Resilience & Integrity Tests (Kolyan L-01 .
     const repo = new SalonRepository(new MemoryStorageAdapter(new Map()));
     const data = await repo.ensureSeededAndLoad();
 
-    expect(data.appointments.every(a => a.origin === 'seed')).toBe(true);
-    expect(data.reviews.every(r => r.origin === 'seed')).toBe(true);
-    expect(data.chats.every(c => c.origin === 'seed')).toBe(true);
+    expect(data.appointments.every((a) => a.origin === 'seed')).toBe(true);
+    expect(data.reviews.every((r) => r.origin === 'seed')).toBe(true);
+    expect(data.chats.every((c) => c.origin === 'seed')).toBe(true);
 
     const engine = new CryptoCloudEngine();
     const { blob } = await engine.exportSessionSnapshot({

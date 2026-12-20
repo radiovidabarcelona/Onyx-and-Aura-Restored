@@ -24,7 +24,10 @@ export type ServerErrorCode =
   | 'stripe_unavailable'
   | 'booking_not_eligible'
   | 'review_artist_mismatch'
-  | 'review_duplicate';
+  | 'review_duplicate'
+  | 'oauth_unavailable'
+  | 'moderation_vote_conflict'
+  | 'reminder_not_found';
 
 export type MessageLocale = 'en' | 'ru';
 
@@ -176,16 +179,13 @@ const MESSAGE_BUNDLES: Record<MessageLocale, MessageDictionary> = {
       'Collection "{key}" had invalid structure and was moved to quarantine ({qKey}).',
     'storage.quarantined_records':
       'Quarantined {count} invalid record(s) from "{key}" (reason: {reasons}). Preserved {validCount} valid record(s).',
-    'storage.unreadable_record':
-      'Could not read "{key}" ({error}) — stored data left untouched.',
-    'storage.corrupt_record':
-      'Record "{key}" ({reason}) was moved to quarantine ({qKey}).',
+    'storage.unreadable_record': 'Could not read "{key}" ({error}) — stored data left untouched.',
+    'storage.corrupt_record': 'Record "{key}" ({reason}) was moved to quarantine ({qKey}).',
     'storage.meta_unreadable':
       'Could not read schema metadata ({error}) — schema overwrite disabled.',
     'storage.future_schema':
       'Database was created by a newer version (schema v{storedVersion} > current v{currentVersion}). Read-only mode enabled.',
-    'storage.outbox_threshold':
-      '{count} unsynced changes accumulated in the local Outbox queue.',
+    'storage.outbox_threshold': '{count} unsynced changes accumulated in the local Outbox queue.',
     'storage.readonly_future_error':
       'Storage is open in read-only mode (newer schema version detected).',
     'storage.unreadable_write_blocked':
@@ -256,13 +256,13 @@ const MESSAGE_BUNDLES: Record<MessageLocale, MessageDictionary> = {
     'identity.signin_presence_only': 'подтверждено только присутствие (без SPKI ключа)',
     'identity.signin_error': 'Не удалось выполнить вход по Passkey.',
     'identity.sim_create_title': '[SIM] Demo Passkey Preview',
-    'identity.sim_create_msg':
-      '[SIM] Профиль «{displayName}» активирован локально (без WebAuthn).',
+    'identity.sim_create_msg': '[SIM] Профиль «{displayName}» активирован локально (без WebAuthn).',
     'identity.sim_create_error': 'Не удалось создать [SIM] ключ.',
     'identity.sim_signin_title': '[SIM] Demo Passkey Sign-In',
     'identity.sim_signin_msg': '[SIM] Вход выполнен с сохранённым ключом «{displayName}».',
     'identity.sim_signin_error': 'Не удалось войти с [SIM] ключом.',
-    'identity.sim_missing_error': 'Нет сохранённого [SIM] демо-ключа. Создайте [SIM] Passkey один раз.',
+    'identity.sim_missing_error':
+      'Нет сохранённого [SIM] демо-ключа. Создайте [SIM] Passkey один раз.',
     'identity.signout_title': 'Passkey Session Ended',
     'identity.signout_msg': 'Сеанс завершён (клиент и HttpOnly cookie).',
     'identity.signout_error': 'Не удалось завершить сеанс в хранилище.',
@@ -281,8 +281,7 @@ const MESSAGE_BUNDLES: Record<MessageLocale, MessageDictionary> = {
       'Из «{key}» отфильтровано записей в карантин ({count} шт., причина: {reasons}). Остальные {validCount} сохранены.',
     'storage.unreadable_record':
       'Не удалось прочитать «{key}» ({error}) — данные на диске не затронуты.',
-    'storage.corrupt_record':
-      'Запись «{key}» ({reason}) перемещена в карантин ({qKey}).',
+    'storage.corrupt_record': 'Запись «{key}» ({reason}) перемещена в карантин ({qKey}).',
     'storage.meta_unreadable':
       'Не удалось прочитать метаданные схемы ({error}) — перезапись схемы отключена.',
     'storage.future_schema':
@@ -296,7 +295,8 @@ const MESSAGE_BUNDLES: Record<MessageLocale, MessageDictionary> = {
 
     'app.calendar_toast_title': 'Календарь',
     'app.reset_toast_title': 'Локальная база сброшена',
-    'app.reset_keep_identity': 'Демо-данные восстановлены до исходных значений. Ключи Passkey сохранены.',
+    'app.reset_keep_identity':
+      'Демо-данные восстановлены до исходных значений. Ключи Passkey сохранены.',
     'app.reset_clear_all': 'Демо-данные и локальные ключи Passkey очищены до исходного состояния.',
     'app.review_save_error': 'Не удалось сохранить отзыв локально.',
     'app.anchor_save_error': 'Не удалось сохранить точку карты.',
@@ -331,7 +331,8 @@ const SERVER_ERROR_TRANSLATIONS: Record<MessageLocale, Record<ServerErrorCode, s
     credential_not_found: 'Registered Passkey credential was not found on server.',
     signature_invalid: 'WebAuthn cryptographic signature check failed.',
     quote_invalid: 'Selected artist, service, or tip configuration is invalid.',
-    checkout_conflict: 'This booking reference already has an active Stripe checkout with different parameters.',
+    checkout_conflict:
+      'This booking reference already has an active Stripe checkout with different parameters.',
     intent_not_found: 'Deposit payment intent was not found.',
     webhook_invalid: 'Invalid Stripe webhook signature or payload.',
     stripe_unavailable: 'Stripe Hosted Checkout is currently unavailable on the server.',
@@ -339,6 +340,9 @@ const SERVER_ERROR_TRANSLATIONS: Record<MessageLocale, Record<ServerErrorCode, s
       'No captured or completed booking owned by your active Passkey session was found.',
     review_artist_mismatch: 'Selected artist does not match the booked appointment.',
     review_duplicate: 'A review has already been recorded for this booking reference.',
+    oauth_unavailable: 'Instagram OAuth 2.0 credentials are not configured on the server.',
+    moderation_vote_conflict: 'You have already voted on this moderation case.',
+    reminder_not_found: 'Scheduled reminder was not found on server.',
   },
   ru: {
     origin_untrusted: 'Источник запроса не разрешён политикой безопасности сервера.',
@@ -352,14 +356,17 @@ const SERVER_ERROR_TRANSLATIONS: Record<MessageLocale, Record<ServerErrorCode, s
     credential_not_found: 'Учётная запись Passkey не найдена на сервере.',
     signature_invalid: 'Проверка криптографической подписи Passkey не пройдена.',
     quote_invalid: 'Выбрана недопустимая пара мастер/услуга или размер чаевых.',
-    checkout_conflict: 'Для этой брони уже открыта активная сессия оплаты Stripe с другими параметрами.',
+    checkout_conflict:
+      'Для этой брони уже открыта активная сессия оплаты Stripe с другими параметрами.',
     intent_not_found: 'Платёжный intent депозита не найден.',
     webhook_invalid: 'Неверная подпись или формат webhook Stripe.',
     stripe_unavailable: 'Серверная оплата Stripe Hosted Checkout сейчас недоступна.',
-    booking_not_eligible:
-      'Для текущей Passkey-сессии не найдена оплаченная или завершённая бронь.',
+    booking_not_eligible: 'Для текущей Passkey-сессии не найдена оплаченная или завершённая бронь.',
     review_artist_mismatch: 'Выбранный мастер не совпадает с указанной бронью.',
     review_duplicate: 'Отзыв для этой брони уже был опубликован ранее.',
+    oauth_unavailable: 'Учётные данные Instagram OAuth 2.0 не настроены на сервере.',
+    moderation_vote_conflict: 'Ваш голос по этому кейсу модерации уже учтён.',
+    reminder_not_found: 'Запланированное напоминание не найдено на сервере.',
   },
 };
 

@@ -19,7 +19,11 @@ import {
 import { SalonRepository } from '../infrastructure/storage/salonRepository';
 import { MemoryStorageAdapter } from '../infrastructure/storage/indexedDbAdapter';
 import { CryptoCloudEngine } from '../simulation/cryptocloud';
-import { DEFAULT_ANONYMOUS_SESSION, isIdentitySessionExpired, PasskeyCredentialRecord } from '../domain/identity';
+import {
+  DEFAULT_ANONYMOUS_SESSION,
+  isIdentitySessionExpired,
+  PasskeyCredentialRecord,
+} from '../domain/identity';
 import { buildContentSecurityPolicy } from '../infrastructure/security/csp';
 
 /**
@@ -84,11 +88,15 @@ describe('Stage 3 / Sprint 3.2 — WebAuthn Identity, Cryptographic Verification
     expect(detectSecretLikeFields('{"kty":"EC","d":"SECRET"}').length).toBeGreaterThan(0);
     expect(detectSecretLikeFields('{"apiKey":"sk-live-1"}').length).toBeGreaterThan(0);
     expect(detectSecretLikeFields('{"password": 12345}').length).toBeGreaterThan(0);
-    expect(detectSecretLikeFields('{"auth":"Bearer eyJhbGciOi.payload.sig"}').length).toBeGreaterThan(0);
+    expect(
+      detectSecretLikeFields('{"auth":"Bearer eyJhbGciOi.payload.sig"}').length
+    ).toBeGreaterThan(0);
     expect(detectSecretLikeFields('{"aws":"AKIA1234567890ABCDEF"}').length).toBeGreaterThan(0);
     expect(detectSecretLikeFields(fakePat).length).toBeGreaterThan(0);
 
-    expect(() => assertNoSecretLikeFields({ private_key: '0x1234' })).toThrow(/Security policy violation/);
+    expect(() => assertNoSecretLikeFields({ private_key: '0x1234' })).toThrow(
+      /Security policy violation/
+    );
   });
 
   it('verifies ECDSA P-256 WebAuthn assertion (clientDataJSON, rpIdHash, UP flag, DER signature, signCount) and rejects tampering (L-04 / L-15)', async () => {
@@ -162,7 +170,11 @@ describe('Stage 3 / Sprint 3.2 — WebAuthn Identity, Cryptographic Verification
     // Reject origin phishing mismatch
     await expect(
       verifyWebAuthnAssertion({
-        response: { clientDataJSON: clientDataBytes, authenticatorData: authData, signature: derSig },
+        response: {
+          clientDataJSON: clientDataBytes,
+          authenticatorData: authData,
+          signature: derSig,
+        },
         expectedChallengeBase64Url,
         expectedOrigin: 'https://evil.example',
         expectedRpId: rpId,
@@ -173,7 +185,11 @@ describe('Stage 3 / Sprint 3.2 — WebAuthn Identity, Cryptographic Verification
     // Reject signCount downgrade (cloning defense)
     await expect(
       verifyWebAuthnAssertion({
-        response: { clientDataJSON: clientDataBytes, authenticatorData: authData, signature: derSig },
+        response: {
+          clientDataJSON: clientDataBytes,
+          authenticatorData: authData,
+          signature: derSig,
+        },
         expectedChallengeBase64Url,
         expectedOrigin,
         expectedRpId: rpId,
@@ -186,7 +202,11 @@ describe('Stage 3 / Sprint 3.2 — WebAuthn Identity, Cryptographic Verification
     badDer[badDer.length - 1] ^= 0xff;
     await expect(
       verifyWebAuthnAssertion({
-        response: { clientDataJSON: clientDataBytes, authenticatorData: authData, signature: badDer },
+        response: {
+          clientDataJSON: clientDataBytes,
+          authenticatorData: authData,
+          signature: badDer,
+        },
         expectedChallengeBase64Url,
         expectedOrigin,
         expectedRpId: rpId,
@@ -217,9 +237,7 @@ describe('Stage 3 / Sprint 3.2 — WebAuthn Identity, Cryptographic Verification
     const rpIdHash = new Uint8Array(
       await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(rpId))
     );
-    const cHash = new Uint8Array(
-      await globalThis.crypto.subtle.digest('SHA-256', clientDataBytes)
-    );
+    const cHash = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', clientDataBytes));
 
     const signWithFlags = async (flagsByte: number, counterVal: number) => {
       const authData = new Uint8Array(37);
@@ -281,7 +299,7 @@ describe('Stage 3 / Sprint 3.2 — WebAuthn Identity, Cryptographic Verification
     });
     expect(syncedRes.verification).toBe('signature_verified');
     expect(syncedRes.backupEligible).toBe(true);
-    expect(syncedRes.warnings.some(w => /non-monotonic signCount/i.test(w))).toBe(true);
+    expect(syncedRes.warnings.some((w) => /non-monotonic signCount/i.test(w))).toBe(true);
 
     // W11/W12: without stored SPKI public key, result MUST be presence_only (never signature_verified)
     const noSpkiRes = await verifyWebAuthnAssertion({
@@ -490,23 +508,24 @@ describe('Stage 3 / Sprint 3.2 — WebAuthn Identity, Cryptographic Verification
     const directives = Object.fromEntries(
       prodCsp
         .split(';')
-        .map(d => d.trim())
+        .map((d) => d.trim())
         .filter(Boolean)
-        .map(d => {
+        .map((d) => {
           const [name, ...rest] = d.split(/\s+/);
           return [name, rest.join(' ')];
         })
     );
 
     expect(directives['default-src']).toBe("'self'");
-    expect(directives['script-src']).toContain("'self'");
-    expect(directives['script-src']).toContain('https://maps.googleapis.com');
+    expect(directives['script-src']).toBe("'self'");
+    expect(directives['script-src']).not.toContain('maps.googleapis.com');
     expect(directives['script-src']).not.toContain("'unsafe-inline'");
     expect(directives['script-src']).not.toMatch(/\bhttps:\b/);
     expect(directives['connect-src']).toContain("'self'");
-    expect(directives['connect-src']).toContain('https://places.googleapis.com');
-    expect(directives['connect-src']).toContain('https://routes.googleapis.com');
+    expect(directives['connect-src']).toContain('https://nominatim.openstreetmap.org');
+    expect(directives['connect-src']).toContain('https://router.project-osrm.org');
     expect(directives['font-src']).toContain("'self' data:");
+    expect(directives['img-src']).toContain('https://tile.openstreetmap.org');
     expect(directives['img-src']).not.toMatch(/\bhttps:\b/);
     expect(directives['worker-src']).toBe("'self' blob:");
     expect(directives['object-src']).toBe("'none'");
@@ -537,11 +556,20 @@ describe('Stage 3 / Sprint 3.2 — WebAuthn Identity, Cryptographic Verification
     // Build minimal CBOR COSE_Key map: { 1: 2 (EC2), 3: -7 (ES256), -1: 1 (P-256), -2: x, -3: y }
     const coseBytes = new Uint8Array([
       0xa5, // map(5)
-      0x01, 0x02, // 1 -> 2
-      0x03, 0x26, // 3 -> -7
-      0x20, 0x01, // -1 -> 1
-      0x21, 0x58, 0x20, ...x, // -2 -> bytes(32)
-      0x22, 0x58, 0x20, ...y, // -3 -> bytes(32)
+      0x01,
+      0x02, // 1 -> 2
+      0x03,
+      0x26, // 3 -> -7
+      0x20,
+      0x01, // -1 -> 1
+      0x21,
+      0x58,
+      0x20,
+      ...x, // -2 -> bytes(32)
+      0x22,
+      0x58,
+      0x20,
+      ...y, // -3 -> bytes(32)
     ]);
 
     const credId = new Uint8Array([0xaa, 0xbb, 0xcc, 0xdd]);
@@ -555,10 +583,26 @@ describe('Stage 3 / Sprint 3.2 — WebAuthn Identity, Cryptographic Verification
     // CBOR attestationObject: { "fmt": "none", "authData": bstr(authData) }
     const header = new Uint8Array([
       0xa2, // map(2)
-      0x63, 0x66, 0x6d, 0x74, // "fmt"
-      0x64, 0x6e, 0x6f, 0x6e, 0x65, // "none"
-      0x68, 0x61, 0x75, 0x74, 0x68, 0x44, 0x61, 0x74, 0x61, // "authData"
-      0x58, authData.length, // bstr(len <= 255)
+      0x63,
+      0x66,
+      0x6d,
+      0x74, // "fmt"
+      0x64,
+      0x6e,
+      0x6f,
+      0x6e,
+      0x65, // "none"
+      0x68,
+      0x61,
+      0x75,
+      0x74,
+      0x68,
+      0x44,
+      0x61,
+      0x74,
+      0x61, // "authData"
+      0x58,
+      authData.length, // bstr(len <= 255)
     ]);
     const attestationObject = new Uint8Array(header.length + authData.length);
     attestationObject.set(header, 0);
@@ -574,10 +618,18 @@ describe('Stage 3 / Sprint 3.2 — WebAuthn Identity, Cryptographic Verification
     const rsaE = new Uint8Array([0x01, 0x00, 0x01]);
     const rsaCose = new Uint8Array([
       0xa4, // map(4)
-      0x01, 0x03, // 1 -> 3 (RSA)
-      0x03, 0x39, 0x01, 0x00, // 3 -> -257
-      0x20, 0x44, ...rsaN, // -1 -> n
-      0x21, 0x43, ...rsaE, // -2 -> e
+      0x01,
+      0x03, // 1 -> 3 (RSA)
+      0x03,
+      0x39,
+      0x01,
+      0x00, // 3 -> -257
+      0x20,
+      0x44,
+      ...rsaN, // -1 -> n
+      0x21,
+      0x43,
+      ...rsaE, // -2 -> e
     ]);
     const rsaAuthData = new Uint8Array(55 + credId.length + rsaCose.length);
     rsaAuthData[32] = 0x45;
@@ -586,8 +638,17 @@ describe('Stage 3 / Sprint 3.2 — WebAuthn Identity, Cryptographic Verification
     rsaAuthData.set(rsaCose, 55 + credId.length);
     const rsaHeader = new Uint8Array([
       0xa1,
-      0x68, 0x61, 0x75, 0x74, 0x68, 0x44, 0x61, 0x74, 0x61,
-      0x58, rsaAuthData.length,
+      0x68,
+      0x61,
+      0x75,
+      0x74,
+      0x68,
+      0x44,
+      0x61,
+      0x74,
+      0x61,
+      0x58,
+      rsaAuthData.length,
     ]);
     const rsaAtt = new Uint8Array(rsaHeader.length + rsaAuthData.length);
     rsaAtt.set(rsaHeader, 0);

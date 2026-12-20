@@ -4,7 +4,11 @@
 //   legacy record origin annotation (`'seed' | 'user'`).
 // =============================================================================
 
-import { DEFAULT_ANONYMOUS_SESSION, IdentitySession, PasskeyCredentialRecord } from '../../domain/identity';
+import {
+  DEFAULT_ANONYMOUS_SESSION,
+  IdentitySession,
+  PasskeyCredentialRecord,
+} from '../../domain/identity';
 import { OutboxMutation } from '../../domain/storage';
 import {
   Appointment,
@@ -54,7 +58,7 @@ export function inferOrigin<T extends { id: string; origin?: 'seed' | 'user' }>(
   seedIdSet: ReadonlySet<string>
 ): { items: T[]; changed: boolean } {
   let changed = false;
-  const next = items.map(item => {
+  const next = items.map((item) => {
     if (item.origin === 'seed' || item.origin === 'user') {
       return item;
     }
@@ -110,7 +114,7 @@ export const SCHEMA_MIGRATIONS: SchemaMigration[] = [
     to: 2,
     description:
       'Add Stage 3 public-only WebAuthn registry & TTL session defaults, and annotate legacy origins.',
-    run: data => ({
+    run: (data) => ({
       ...annotateAllOrigins(data).payload,
       passkeys: data.passkeys ?? [],
       identitySession: data.identitySession ?? { ...DEFAULT_ANONYMOUS_SESSION },
@@ -121,7 +125,7 @@ export const SCHEMA_MIGRATIONS: SchemaMigration[] = [
     to: 3,
     description:
       'Upgrade Sprint 3.2 v2 databases to v3 so all pre-existing user records receive explicit origin="user" | "seed" (N-02).',
-    run: data => annotateAllOrigins(data).payload,
+    run: (data) => annotateAllOrigins(data).payload,
   },
 ];
 
@@ -138,7 +142,7 @@ export function runSchemaMigrations(
   let migrated = false;
 
   while (currentVersion < SALON_SCHEMA_VERSION) {
-    const step = SCHEMA_MIGRATIONS.find(m => m.from === currentVersion);
+    const step = SCHEMA_MIGRATIONS.find((m) => m.from === currentVersion);
     if (!step) break;
     payload = step.run(payload);
     currentVersion = step.to;

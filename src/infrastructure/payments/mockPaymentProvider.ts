@@ -64,7 +64,7 @@ export class MockPaymentProvider implements PaymentProvider {
 
   public async confirmDeposit(req: ConfirmDepositRequest): Promise<DepositSession> {
     if (this.simulatedDelayMs > 0) {
-      await new Promise(resolve => setTimeout(resolve, this.simulatedDelayMs));
+      await new Promise((resolve) => setTimeout(resolve, this.simulatedDelayMs));
     }
 
     const refInput = `SIM_DEPOSIT:${req.intent.id}:${req.idempotencyKey}:${req.intent.amountMinor}`;

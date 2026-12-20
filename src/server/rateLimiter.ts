@@ -34,7 +34,7 @@ export function createSlidingWindowRateLimiter(options: SlidingWindowRateLimitOp
     const cutoff = now - windowMs;
 
     const existing = hits.get(clientKey) ?? [];
-    const active = existing.filter(ts => ts > cutoff);
+    const active = existing.filter((ts) => ts > cutoff);
 
     if (active.length >= maxRequests) {
       hits.set(clientKey, active);
@@ -55,7 +55,7 @@ export function createSlidingWindowRateLimiter(options: SlidingWindowRateLimitOp
     // Opportunistically bound map memory against distributed random-source floods
     if (hits.size > maxTrackedClients) {
       for (const [k, timestamps] of hits.entries()) {
-        const fresh = timestamps.filter(ts => ts > cutoff);
+        const fresh = timestamps.filter((ts) => ts > cutoff);
         if (fresh.length === 0) {
           hits.delete(k);
         } else {

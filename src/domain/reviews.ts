@@ -138,7 +138,8 @@ export function validateCreateReviewPayload(
   ) {
     return {
       ok: false,
-      error: 'All breakdown scores (technique, hygiene, durability, precision) must be between 1 and 5.',
+      error:
+        'All breakdown scores (technique, hygiene, durability, precision) must be between 1 and 5.',
     };
   }
 
@@ -191,7 +192,7 @@ export function resolveCanonicalArtistName(
   artistId: string,
   catalog: readonly CanonicalServiceCatalogEntry[] = CANONICAL_SERVICE_CATALOG
 ): string {
-  return catalog.find(item => item.artistId === artistId)?.artistName ?? 'Master Artist';
+  return catalog.find((item) => item.artistId === artistId)?.artistName ?? 'Master Artist';
 }
 
 export function resolveCanonicalServiceName(
@@ -200,8 +201,8 @@ export function resolveCanonicalServiceName(
   catalog: readonly CanonicalServiceCatalogEntry[] = CANONICAL_SERVICE_CATALOG
 ): string {
   return (
-    catalog.find(item => item.artistId === artistId && item.serviceId === serviceId)?.serviceName ??
-    'Nail Art Session'
+    catalog.find((item) => item.artistId === artistId && item.serviceId === serviceId)
+      ?.serviceName ?? 'Nail Art Session'
   );
 }
 

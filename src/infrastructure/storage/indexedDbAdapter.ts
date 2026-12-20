@@ -31,7 +31,7 @@ function isFatalStorageError(err: unknown): boolean {
 
 async function delayMs(ms: number): Promise<void> {
   if (ms <= 0) return;
-  await new Promise(resolve => setTimeout(resolve, ms));
+  await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /**
@@ -377,7 +377,10 @@ export class ResilientStorageAdapter implements StorageAdapter {
         return { status: 'missing' };
       }
 
-      console.warn(`[LocalFirst] Transient read error on key "${key}", preserving primary store:`, err);
+      console.warn(
+        `[LocalFirst] Transient read error on key "${key}", preserving primary store:`,
+        err
+      );
       this.unreadableKeys.set(key, msg);
       this.markDegraded(key, msg);
       if (this.shadow.has(key)) {
@@ -534,12 +537,15 @@ export async function emergencyDeleteLocalDatabase(
 /**
  * Exports all quarantined raw storage entries (if any) from default IndexedDB for user recovery (N-03).
  */
-export async function exportQuarantinedEntriesFromDefaultDb(): Promise<Record<string, unknown> | null> {
+export async function exportQuarantinedEntriesFromDefaultDb(): Promise<Record<
+  string,
+  unknown
+> | null> {
   if (typeof indexedDB === 'undefined') return null;
   try {
     const adapter = new IndexedDBAdapter();
     const allKeys = await adapter.keys();
-    const qKeys = allKeys.filter(k => k.startsWith('quarantine:'));
+    const qKeys = allKeys.filter((k) => k.startsWith('quarantine:'));
     if (qKeys.length === 0) return null;
     const dump: Record<string, unknown> = {};
     for (const qk of qKeys) {

@@ -120,12 +120,12 @@ async function withHttpServer(
   run: (baseUrl: string) => Promise<void>
 ): Promise<void> {
   const server = http.createServer(app);
-  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', () => resolve()));
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
   try {
     const { port } = server.address() as AddressInfo;
     await run(`http://127.0.0.1:${port}`);
   } finally {
-    await new Promise<void>((res, rej) => server.close(e => (e ? rej(e) : res())));
+    await new Promise<void>((res, rej) => server.close((e) => (e ? rej(e) : res())));
   }
 }
 
@@ -249,7 +249,8 @@ async function createAndCaptureBooking(params: {
     data: {
       object: {
         payment_status: 'paid',
-        payment_intent: created.intent.stripePaymentIntentId ?? `pi_cap_${params.bookingReferenceId}`,
+        payment_intent:
+          created.intent.stripePaymentIntentId ?? `pi_cap_${params.bookingReferenceId}`,
         amount_total: created.intent.amountMinor,
         currency: 'usd',
         metadata: { intentId: created.intent.id },
@@ -355,7 +356,7 @@ describe('Stage 5 · Sprint 5.2 Booking-Gated Reviews & Sum-Preserving Ratings',
     it('completes Passkey -> Checkout -> Stripe Capture -> Eligible -> POST /reviews (201) -> Idempotent Replay (200) -> Sum-Preserving Rating', async () => {
       const { app, webhookSecret } = buildReviewTestApp();
 
-      await withHttpServer(app, async baseUrl => {
+      await withHttpServer(app, async (baseUrl) => {
         const origin = 'http://localhost:3000';
         const alice = await registerPasskeySession(baseUrl, 'Alice Client', 'alice-cred-1');
 
@@ -382,7 +383,11 @@ describe('Stage 5 · Sprint 5.2 Booking-Gated Reviews & Sum-Preserving Ratings',
         });
         expect(eligRes.status).toBe(200);
         const eligBody = (await eligRes.json()) as {
-          eligibleBookings: Array<{ bookingReferenceId: string; artistId: string; serviceName: string }>;
+          eligibleBookings: Array<{
+            bookingReferenceId: string;
+            artistId: string;
+            serviceName: string;
+          }>;
         };
         expect(eligBody.eligibleBookings).toHaveLength(1);
         expect(eligBody.eligibleBookings[0].bookingReferenceId).toBe('bk_s52_01');
@@ -524,7 +529,7 @@ describe('Stage 5 · Sprint 5.2 Booking-Gated Reviews & Sum-Preserving Ratings',
     it('rejects unauthenticated (401), unowned/unpaid/refunded/disputed (403), artist mismatch (403), bad query (400), cross-owner checkout steal (409), and rate limits (429)', async () => {
       const { app, webhookSecret } = buildReviewTestApp({ reviewMax: 5 });
 
-      await withHttpServer(app, async baseUrl => {
+      await withHttpServer(app, async (baseUrl) => {
         const origin = 'http://localhost:3000';
 
         // 1. Unauthenticated -> 401 session_required
@@ -657,7 +662,7 @@ describe('Stage 5 · Sprint 5.2 Booking-Gated Reviews & Sum-Preserving Ratings',
     it('rejects artistId mismatch with 403 review_artist_mismatch & malformed rating with 400', async () => {
       const { app, webhookSecret } = buildReviewTestApp();
 
-      await withHttpServer(app, async baseUrl => {
+      await withHttpServer(app, async (baseUrl) => {
         const origin = 'http://localhost:3000';
         const alice = await registerPasskeySession(baseUrl, 'Alice', 'alice-mismatch');
 
@@ -748,7 +753,7 @@ describe('Stage 5 · Sprint 5.2 Booking-Gated Reviews & Sum-Preserving Ratings',
         expect(await store1.listArtistRatingSummaries()).toEqual({});
 
         const eligible1 = await store1.listEligibleIntentsForCredential('cred_persist_user');
-        expect(eligible1.map(i => i.bookingReferenceId)).toEqual(['bk_persist_1']);
+        expect(eligible1.map((i) => i.bookingReferenceId)).toEqual(['bk_persist_1']);
 
         const intent = eligible1[0];
         const created = await store1.createOrReplayReview({
@@ -785,9 +790,7 @@ describe('Stage 5 · Sprint 5.2 Booking-Gated Reviews & Sum-Preserving Ratings',
 
   describe('Client Adapter (reviewsService.ts)', () => {
     it('falls back cleanly when offline and translates server error codes on rejection', async () => {
-      const fetchSpy = vi
-        .spyOn(globalThis, 'fetch')
-        .mockRejectedValue(new Error('offline'));
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
 
       const offlineFeed = await fetchServerReviews();
       expect(offlineFeed).toEqual({ available: false, reviews: [], artistRatings: {} });

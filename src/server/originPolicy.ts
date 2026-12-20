@@ -37,7 +37,7 @@ export function resolveConfiguredOrigins(explicitOrigins?: string[]): string[] {
     ...runtimeAppUrl,
     ...envRaw
       .split(',')
-      .map(s => s.trim())
+      .map((s) => s.trim())
       .filter(Boolean),
   ];
 
@@ -131,9 +131,10 @@ export function validateWebAuthnOrigin(params: {
   if (!allowed.includes(normalizedClient)) {
     return {
       ok: false,
-      error: isProd && allowed.length === 0
-        ? 'No allowed origins configured in production (set NAILIX_ALLOWED_ORIGINS or APP_URL).'
-        : `Untrusted WebAuthn origin (${normalizedClient}); configure NAILIX_ALLOWED_ORIGINS if behind a custom domain.`,
+      error:
+        isProd && allowed.length === 0
+          ? 'No allowed origins configured in production (set NAILIX_ALLOWED_ORIGINS or APP_URL).'
+          : `Untrusted WebAuthn origin (${normalizedClient}); configure NAILIX_ALLOWED_ORIGINS if behind a custom domain.`,
     };
   }
 

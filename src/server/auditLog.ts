@@ -65,7 +65,7 @@ export class ServerSecurityAuditLog {
     recentRejectedCount: number;
     lastEvent?: ServerSecurityAuditEntry;
   } {
-    const recentRejectedCount = this.entries.filter(e => e.outcome === 'rejected').length;
+    const recentRejectedCount = this.entries.filter((e) => e.outcome === 'rejected').length;
     return {
       totalRecorded: this.entries.length,
       recentRejectedCount,

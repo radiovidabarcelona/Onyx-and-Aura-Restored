@@ -1,18 +1,21 @@
 // =============================================================================
-// Nailix Full-Stack Entry Point (Stage 4 · Sprint 4.4 Hardened)
-// - Runs Express 5 on PORT 3000 with HTTP security headers (HSTS + strict
-//   frame-ancestors), persistent file state store (.data/nailix-server.json),
-//   hardened WebAuthn + HttpOnly sessions, and Stripe Hosted Checkout SAQ-A.
+// Nailix Full-Stack Entry Point (Stage 4 · Sprint 4.4 + Stage 6 Real-Time)
+// - Runs Express 5 + WebSocketServer (/ws) on PORT 3000 with HTTP security
+//   headers, persistent file state store (.data/nailix-server.json),
+//   WebAuthn + HttpOnly sessions, Instagram OAuth 2.0, and Stripe SAQ-A.
 // - Enforces production NAILIX_SESSION_SECRET, explicit TRUST_PROXY gating,
 //   and JSON 404 for unknown /api/* paths so API typos never fall into SPA HTML.
 // =============================================================================
 
+import http, { Server as HttpServer } from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import express, { Express } from 'express';
 import { createFoundationApiRouter, FoundationRouterDependencies } from './src/server/apiRouter';
 import { defaultChallengeStubStore } from './src/server/challengeService';
+import { registerInstagramCallbackRoutes } from './src/server/oauthInstagram';
 import { resolveConfiguredOrigins } from './src/server/originPolicy';
+import { RealtimeHub } from './src/server/realtimeHub';
 import { securityHeadersMiddleware } from './src/server/securityHeaders';
 import { FileServerStateStore } from './src/server/serverStore';
 import { ServerSessionService } from './src/server/sessionService';
@@ -58,11 +61,6 @@ export async function createAppServer(options: CreateServerAppOptions = {}): Pro
   const requirePersistentSecret =
     options.requirePersistentSessionSecret ?? (isProduction && hasLiveExternalSecrets);
 
-  // Q-07 + Cloud Run deploy compatibility:
-  // Refuse startup without NAILIX_SESSION_SECRET whenever live payment keys,
-  // master invite codes, or NAILIX_STRICT_SECRETS=1 are active in production.
-  // Showcase Cloud Run deployments without custom secrets boot cleanly with
-  // a per-instance 32-byte CSPRNG session key and emit an honest warning.
   if (requirePersistentSecret && !sessionService.hasPersistentSecretConfigured()) {
     throw new Error(
       '[Nailix Server] Refusing production startup: NAILIX_SESSION_SECRET (>= 16 chars) is required when Stripe/master secrets or NAILIX_STRICT_SECRETS are enabled.'
@@ -74,7 +72,6 @@ export async function createAppServer(options: CreateServerAppOptions = {}): Pro
     );
   }
 
-  // V-01: Emit loud startup warning in production if neither APP_URL nor NAILIX_ALLOWED_ORIGINS is configured
   const configuredOrigins = resolveConfiguredOrigins(options.routerDeps?.allowedOrigins);
   if (isProduction && configuredOrigins.length === 0) {
     console.warn(
@@ -105,6 +102,9 @@ export async function createAppServer(options: CreateServerAppOptions = {}): Pro
     res.status(404).json({ error: 'API endpoint not found.' });
   });
 
+  // Third-Party OAuth callbacks MUST be mounted BEFORE SPA static catch-all routes
+  registerInstagramCallbackRoutes(app);
+
   const mountFrontend = options.mountFrontend ?? true;
   if (mountFrontend) {
     if (!isProduction) {
@@ -118,7 +118,7 @@ export async function createAppServer(options: CreateServerAppOptions = {}): Pro
       const distDir = path.resolve(import.meta.dirname, 'dist');
       app.use(express.static(distDir));
       app.get('{*path}', (_req, res) => {
-        res.sendFile(path.join(distDir, 'index.html'), err => {
+        res.sendFile(path.join(distDir, 'index.html'), (err) => {
           if (err && !res.headersSent) {
             res.status(503).json({
               error: 'Frontend bundle not built. Run npm run build first.',
@@ -132,15 +132,61 @@ export async function createAppServer(options: CreateServerAppOptions = {}): Pro
   return app;
 }
 
+export async function createAppHttpServer(
+  options: CreateServerAppOptions & { schedulerIntervalMs?: number } = {}
+): Promise<{
+  app: Express;
+  httpServer: HttpServer;
+  realtimeHub: RealtimeHub;
+  close: () => Promise<void>;
+}> {
+  const isProduction = options.isProduction ?? process.env.NODE_ENV === 'production';
+  const stateStore = options.routerDeps?.stateStore ?? new FileServerStateStore();
+  const realtimeHub =
+    options.routerDeps?.realtimeHub ??
+    new RealtimeHub({
+      stateStore,
+      isProduction,
+      allowedOrigins: options.routerDeps?.allowedOrigins,
+      schedulerIntervalMs: options.schedulerIntervalMs,
+    });
+
+  const app = await createAppServer({
+    ...options,
+    routerDeps: {
+      ...options.routerDeps,
+      stateStore,
+      realtimeHub,
+    },
+  });
+
+  const httpServer = http.createServer(app);
+  realtimeHub.attach(httpServer);
+
+  return {
+    app,
+    httpServer,
+    realtimeHub,
+    close: async () => {
+      await realtimeHub.close();
+      if (httpServer.listening) {
+        await new Promise<void>((resolve, reject) => {
+          httpServer.close((err) => (err ? reject(err) : resolve()));
+        });
+      }
+    },
+  };
+}
+
 export async function startServer() {
   const parsedPort = Number(process.env.PORT || 3000);
   const port = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 3000;
   const isProduction = process.env.NODE_ENV === 'production';
-  const app = await createAppServer({ isProduction, mountFrontend: true });
+  const { httpServer } = await createAppHttpServer({ isProduction, mountFrontend: true });
 
-  app.listen(port, '0.0.0.0', () => {
+  httpServer.listen(port, '0.0.0.0', () => {
     console.log(
-      `[Nailix Server] Listening on http://0.0.0.0:${port} (${isProduction ? 'prod' : 'dev'})`
+      `[Nailix Server] Listening on http://0.0.0.0:${port} + /ws (${isProduction ? 'prod' : 'dev'})`
     );
   });
 }
@@ -152,7 +198,7 @@ const isEntrypoint =
   import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isEntrypoint) {
-  void startServer().catch(err => {
+  void startServer().catch((err) => {
     console.error(err instanceof Error ? err.message : err);
     process.exit(1);
   });

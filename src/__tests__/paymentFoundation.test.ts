@@ -13,11 +13,7 @@ const PROJECT_ROOT = path.resolve(import.meta.dirname, '..', '..');
 
 function toBase64Url(input: string | Uint8Array): string {
   const buf = typeof input === 'string' ? Buffer.from(input, 'utf8') : Buffer.from(input);
-  return buf
-    .toString('base64')
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/g, '');
+  return buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
 function makeAuthDataWithUpFlag(upSet: boolean): string {
@@ -53,7 +49,9 @@ describe('Stage 4 · Sprint 4.1 Payment & Server Identity Foundation', () => {
       }
       lines.forEach((line, idx) => {
         if (/\b(?:setCardNumber|setCardExp|setCardCvc|cardNumber|cardCvc)\b/.test(line)) {
-          pciViolations.push(`${path.relative(PROJECT_ROOT, filePath)}:${idx + 1} -> ${line.trim()}`);
+          pciViolations.push(
+            `${path.relative(PROJECT_ROOT, filePath)}:${idx + 1} -> ${line.trim()}`
+          );
         }
       });
     }
@@ -264,7 +262,7 @@ describe('Stage 4 · Sprint 4.1 Payment & Server Identity Foundation', () => {
     app.use('/api', createFoundationApiRouter(store));
 
     const server = http.createServer(app);
-    await new Promise<void>(resolve => {
+    await new Promise<void>((resolve) => {
       server.listen(0, '127.0.0.1', () => resolve());
     });
 
@@ -331,7 +329,7 @@ describe('Stage 4 · Sprint 4.1 Payment & Server Identity Foundation', () => {
       expect(replayRes.status).toBe(400);
     } finally {
       await new Promise<void>((resolve, reject) => {
-        server.close(err => (err ? reject(err) : resolve()));
+        server.close((err) => (err ? reject(err) : resolve()));
       });
     }
   });

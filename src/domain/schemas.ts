@@ -55,7 +55,10 @@ function isBoolean(val: unknown): val is boolean {
   return typeof val === 'boolean';
 }
 
-function hasOnlyAllowedKeys(obj: Record<string, unknown>, allowed: ReadonlySet<string>): string | null {
+function hasOnlyAllowedKeys(
+  obj: Record<string, unknown>,
+  allowed: ReadonlySet<string>
+): string | null {
   for (const key of Object.keys(obj)) {
     if (!allowed.has(key)) {
       return key;
@@ -131,7 +134,10 @@ export function validatePasskeyRecord(
     return { ok: false, reason: 'Malformed PasskeyCredentialRecord fields' };
   }
 
-  if (input.publicKeySpkiBase64Url !== undefined && !isNonEmptyString(input.publicKeySpkiBase64Url)) {
+  if (
+    input.publicKeySpkiBase64Url !== undefined &&
+    !isNonEmptyString(input.publicKeySpkiBase64Url)
+  ) {
     return { ok: false, reason: 'Malformed publicKeySpkiBase64Url' };
   }
   if (input.signCount !== undefined && !isFiniteNumber(input.signCount)) {
@@ -179,7 +185,9 @@ export function validateIdentitySession(input: unknown): ValidationResult<Identi
       input.authMethod !== 'webauthn_presence_only' &&
       input.authMethod !== 'demo_passkey_sim') ||
     (input.signedInAt !== null && !isNonEmptyString(input.signedInAt)) ||
-    (input.expiresAt !== undefined && input.expiresAt !== null && !isNonEmptyString(input.expiresAt)) ||
+    (input.expiresAt !== undefined &&
+      input.expiresAt !== null &&
+      !isNonEmptyString(input.expiresAt)) ||
     (input.verificationScope !== 'client_local_only' &&
       input.verificationScope !== 'server_spki_verified')
   ) {
@@ -214,6 +222,7 @@ const APPOINTMENT_KEYS = new Set([
   'cryptoEquivalent',
   'date',
   'timeSlot',
+  'durationMinutes',
   'status',
   'escrowTxHash',
   'remindersEnabled',
@@ -564,7 +573,15 @@ export function validateAds(
   return { ok: true, value: input as SponsoredAd[] };
 }
 
-const OUTBOX_KEYS = new Set(['id', 'entity', 'action', 'payload', 'createdAt', 'status', 'attempts']);
+const OUTBOX_KEYS = new Set([
+  'id',
+  'entity',
+  'action',
+  'payload',
+  'createdAt',
+  'status',
+  'attempts',
+]);
 
 export function validateOutboxRecord(
   input: unknown,
@@ -648,12 +665,13 @@ export function validateSchemaMeta(input: unknown): ValidationResult<DataLayerMe
   if (!isFiniteNumber(input.schemaVersion) || !isNonEmptyString(input.seededAt)) {
     return { ok: false, reason: 'Malformed schemaMeta fields' };
   }
-  const backend = input.backend === 'indexeddb' || input.backend === 'memory' ? input.backend : 'memory';
+  const backend =
+    input.backend === 'indexeddb' || input.backend === 'memory' ? input.backend : 'memory';
   const lastModifiedAt = isNonEmptyString(input.lastModifiedAt)
     ? input.lastModifiedAt
     : isNonEmptyString(input.lastUpdatedAt)
-    ? input.lastUpdatedAt
-    : input.seededAt;
+      ? input.lastUpdatedAt
+      : input.seededAt;
 
   return {
     ok: true,

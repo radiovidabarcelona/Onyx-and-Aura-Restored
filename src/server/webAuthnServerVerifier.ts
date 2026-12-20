@@ -78,7 +78,11 @@ export function verifyRegistrationBindingOnServer(
     const raw = fromBase64Url(input.clientDataJSONBase64Url).toString('utf8');
     clientData = JSON.parse(raw) as { type?: unknown; challenge?: unknown; origin?: unknown };
   } catch {
-    return { ok: false, error: 'Malformed clientDataJSON during registration.', initialSignCount: 0 };
+    return {
+      ok: false,
+      error: 'Malformed clientDataJSON during registration.',
+      initialSignCount: 0,
+    };
   }
 
   if (clientData.type !== 'webauthn.create') {
@@ -88,7 +92,11 @@ export function verifyRegistrationBindingOnServer(
     return { ok: false, error: 'Registration challenge mismatch.', initialSignCount: 0 };
   }
   if (typeof clientData.origin !== 'string' || !clientData.origin.trim()) {
-    return { ok: false, error: 'Missing origin in registration clientDataJSON.', initialSignCount: 0 };
+    return {
+      ok: false,
+      error: 'Missing origin in registration clientDataJSON.',
+      initialSignCount: 0,
+    };
   }
   if (input.expectedOrigin && clientData.origin !== input.expectedOrigin) {
     return { ok: false, error: 'Registration origin mismatch.', initialSignCount: 0 };
@@ -154,10 +162,14 @@ export function verifyRegistrationBindingOnServer(
     };
   }
 
-  if (attested.algorithm !== input.algorithm || attested.spkiBase64Url !== input.publicKeySpkiBase64Url) {
+  if (
+    attested.algorithm !== input.algorithm ||
+    attested.spkiBase64Url !== input.publicKeySpkiBase64Url
+  ) {
     return {
       ok: false,
-      error: 'Submitted publicKeySpkiBase64Url/algorithm does not match attestedCredentialData COSE key.',
+      error:
+        'Submitted publicKeySpkiBase64Url/algorithm does not match attestedCredentialData COSE key.',
       initialSignCount: 0,
     };
   }
@@ -225,7 +237,8 @@ export function verifyAssertionSignatureOnServer(
       cryptographicSignatureValid: false,
       nextSignCount: input.storedCredential.signCount,
       warnings,
-      error: 'Unexpected clientDataJSON type during server assertion check (expected webauthn.get).',
+      error:
+        'Unexpected clientDataJSON type during server assertion check (expected webauthn.get).',
     };
   }
 

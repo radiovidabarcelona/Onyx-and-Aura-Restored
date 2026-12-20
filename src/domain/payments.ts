@@ -32,8 +32,7 @@ export const ALLOWED_PAYMENT_CURRENCIES: readonly PaymentCurrency[] = [
 
 export function isAllowedPaymentCurrency(value: unknown): value is PaymentCurrency {
   return (
-    typeof value === 'string' &&
-    (ALLOWED_PAYMENT_CURRENCIES as readonly string[]).includes(value)
+    typeof value === 'string' && (ALLOWED_PAYMENT_CURRENCIES as readonly string[]).includes(value)
   );
 }
 
@@ -114,7 +113,7 @@ export function matchIntentToAppointment(
   appointments: readonly Appointment[]
 ): Appointment | undefined {
   return appointments.find(
-    app =>
+    (app) =>
       app.id === intent.bookingReferenceId &&
       app.artistId === intent.artistId &&
       app.serviceId === intent.serviceId &&

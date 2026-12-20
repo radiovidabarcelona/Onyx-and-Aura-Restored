@@ -1,8 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import {
-  computeExactArtistRatingUpdate,
-  computeUpdatedArtistRating,
-} from '../domain/rating';
+import { computeExactArtistRatingUpdate, computeUpdatedArtistRating } from '../domain/rating';
 import { computeSHA256Detailed } from '../simulation/cryptocloud';
 import { blockchainLedger } from '../simulation/cryptoLedger';
 import { reminderService } from '../services/reminderService';

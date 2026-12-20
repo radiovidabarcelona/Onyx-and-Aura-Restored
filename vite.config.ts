@@ -8,19 +8,8 @@ import {buildContentSecurityPolicy} from './src/infrastructure/security/csp';
 export default defineConfig(({ mode }) => {
   const isProd = mode === 'production';
   const cspContent = buildContentSecurityPolicy(isProd ? 'production' : 'development');
-  const envMapsKey =
-    process.env.VITE_GOOGLE_MAPS_API_KEY?.trim() ||
-    process.env.GOOGLE_MAPS_API_KEY?.trim() ||
-    '';
 
   return {
-    ...(envMapsKey && !process.env.VITE_GOOGLE_MAPS_API_KEY
-      ? {
-          define: {
-            'import.meta.env.VITE_GOOGLE_MAPS_API_KEY': JSON.stringify(envMapsKey),
-          },
-        }
-      : {}),
     plugins: [
       {
         name: 'csp-meta-injector',
@@ -62,14 +51,28 @@ export default defineConfig(({ mode }) => {
           'apple-touch-icon.png',
           '*.jpg',
           'assets/images/*.jpg',
-          'src/assets/images/*.jpg',
         ],
         workbox: {
           cleanupOutdatedCaches: true,
           skipWaiting: true,
           clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff2,webmanifest}'],
+          globIgnores: ['**/mediapipe/**'],
           runtimeCaching: [
+            {
+              urlPattern: ({ url }) => url.pathname.startsWith('/mediapipe/'),
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'mediapipe-ar-assets',
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+                expiration: {
+                  maxEntries: 12,
+                  maxAgeSeconds: 30 * 24 * 60 * 60,
+                },
+              },
+            },
             {
               urlPattern: ({ request }) => request.destination === 'image',
               handler: 'StaleWhileRevalidate',
@@ -90,7 +93,7 @@ export default defineConfig(({ mode }) => {
           id: '/',
           name: 'Nailix - Haute Manicure Art Network',
           short_name: 'Nailix',
-          description: 'Luxury Cyber-Gaudí manicure art showcase, studio radar, RFC 5545 booking export, and [SIM] interactive demo suite.',
+          description: 'Luxury Cyber-Gaudí manicure art showcase, OSM walking radar, real-time WebSocket studio, RFC 5545 booking export, and AR camera studio.',
           theme_color: '#07080d',
           background_color: '#07080d',
           display: 'standalone',
@@ -121,9 +124,9 @@ export default defineConfig(({ mode }) => {
               icons: [{ src: '/pwa-192x192.png', sizes: '192x192' }],
             },
             {
-              name: 'Friend Jury [SIM]',
-              short_name: 'Jury [SIM]',
-              description: 'Simulated peer moderation quorum preview',
+              name: 'Friend Jury',
+              short_name: 'Jury',
+              description: 'Real-time community moderation quorum',
               url: '/?tab=moderation',
               icons: [{ src: '/pwa-192x192.png', sizes: '192x192' }],
             },
@@ -161,7 +164,7 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
+      // Do not modify - file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},

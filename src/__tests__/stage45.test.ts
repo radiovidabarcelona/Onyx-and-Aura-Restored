@@ -82,12 +82,12 @@ async function withHttpServer(
   run: (baseUrl: string) => Promise<void>
 ): Promise<void> {
   const server = http.createServer(app);
-  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', () => resolve()));
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
   try {
     const { port } = server.address() as AddressInfo;
     await run(`http://127.0.0.1:${port}`);
   } finally {
-    await new Promise<void>((res, rej) => server.close(e => (e ? rej(e) : res())));
+    await new Promise<void>((res, rej) => server.close((e) => (e ? rej(e) : res())));
   }
 }
 
@@ -109,7 +109,7 @@ describe('Stage 4 · Sprint 4.5 Hardening (V-01 … V-06)', () => {
         });
         expect(app.get('trust proxy')).toBe(1);
 
-        await withHttpServer(app, async baseUrl => {
+        await withHttpServer(app, async (baseUrl) => {
           // Client A exhausts its 2-request bucket
           for (let i = 0; i < 2; i++) {
             const r = await fetch(`${baseUrl}/api/auth/webauthn/challenge`, {
@@ -163,8 +163,8 @@ describe('Stage 4 · Sprint 4.5 Hardening (V-01 … V-06)', () => {
       const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
       try {
         await createAppServer({ isProduction: true, mountFrontend: false });
-        const messages = warnSpy.mock.calls.map(c => String(c[0]));
-        expect(messages.some(m => /no allowed origins configured/i.test(m))).toBe(true);
+        const messages = warnSpy.mock.calls.map((c) => String(c[0]));
+        expect(messages.some((m) => /no allowed origins configured/i.test(m))).toBe(true);
       } finally {
         warnSpy.mockRestore();
         if (prevAppUrl !== undefined) process.env.APP_URL = prevAppUrl;
@@ -263,7 +263,7 @@ describe('Stage 4 · Sprint 4.5 Hardening (V-01 … V-06)', () => {
       const app = express();
       app.use('/api', createFoundationApiRouter({ stateStore: store, stripeService: svc }));
 
-      await withHttpServer(app, async baseUrl => {
+      await withHttpServer(app, async (baseUrl) => {
         const badSlot = await fetch(`${baseUrl}/api/payments/checkout-session`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -521,7 +521,7 @@ describe('Stage 4 · Sprint 4.5 Hardening (V-01 … V-06)', () => {
       );
 
       let loserCookie = '';
-      await withHttpServer(app1, async baseUrl => {
+      await withHttpServer(app1, async (baseUrl) => {
         const cookie1 = await registerClientAndGetCookie(baseUrl, ec1, 'cred-race-1');
         const cookie2 = await registerClientAndGetCookie(baseUrl, ec2, 'cred-race-2');
 
@@ -556,7 +556,7 @@ describe('Stage 4 · Sprint 4.5 Hardening (V-01 … V-06)', () => {
         })
       );
 
-      await withHttpServer(app2, async baseUrl => {
+      await withHttpServer(app2, async (baseUrl) => {
         const replayAfterRestart = await fetch(`${baseUrl}/api/auth/webauthn/promote-master`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Cookie: loserCookie },
@@ -575,15 +575,20 @@ describe('Stage 4 · Sprint 4.5 Hardening (V-01 … V-06)', () => {
       const spkiDer = ec.publicKey.export({ type: 'spki', format: 'der' });
 
       const app = express();
-      app.use('/api', createFoundationApiRouter({ stateStore: store, stripeService: svc, challengeStore }));
+      app.use(
+        '/api',
+        createFoundationApiRouter({ stateStore: store, stripeService: svc, challengeStore })
+      );
 
-      await withHttpServer(app, async baseUrl => {
+      await withHttpServer(app, async (baseUrl) => {
         // V-05 Quote endpoint
         const quoteOk = await fetch(
           `${baseUrl}/api/payments/quote?artistId=artist-1&serviceId=srv-1&tipPercentage=18`
         );
         expect(quoteOk.status).toBe(200);
-        const quoteJson = (await quoteOk.json()) as { quote: { basePriceUsd: number; totalUsd: number } };
+        const quoteJson = (await quoteOk.json()) as {
+          quote: { basePriceUsd: number; totalUsd: number };
+        };
         expect(quoteJson.quote.basePriceUsd).toBe(165);
         expect(quoteJson.quote.totalUsd).toBe(195);
 

@@ -24,7 +24,8 @@ export interface LedgerBlock {
  */
 export class BlockchainLedger {
   private currentHeight: number = 1849202;
-  private lastBlockHash: string = '0x8a91bc7d0e1f23456789abcdef0123456789abcdef0123456789abcdef012345';
+  private lastBlockHash: string =
+    '0x8a91bc7d0e1f23456789abcdef0123456789abcdef0123456789abcdef012345';
 
   public async createVerifiedReviewBlock(params: {
     artistId: string;
@@ -56,7 +57,11 @@ export class BlockchainLedger {
       rating: params.rating,
       breakdown: params.breakdown,
       text: params.text,
-      date: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+      date: new Date().toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+      }),
       blockHeight: this.currentHeight,
       blockHash,
       parentHash,

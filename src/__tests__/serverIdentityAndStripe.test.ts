@@ -11,17 +11,16 @@ import { WebAuthnChallengeStubStore } from '../server/challengeService';
 import { buildServerHttpCsp, securityHeadersMiddleware } from '../server/securityHeaders';
 import { FileServerStateStore, InMemoryServerStateStore } from '../server/serverStore';
 import { ServerSessionService } from '../server/sessionService';
-import { StripeHostedCheckoutService, verifyStripeWebhookSignature } from '../server/stripeProvider';
+import {
+  StripeHostedCheckoutService,
+  verifyStripeWebhookSignature,
+} from '../server/stripeProvider';
 import { buildContentSecurityPolicy } from '../infrastructure/security/csp';
 import { generateLocalQrDataUrl, generateLocalQrSvg } from '../utils/qrGenerator';
 
 function toBase64Url(buf: Buffer | string): string {
   const b = typeof buf === 'string' ? Buffer.from(buf, 'utf8') : buf;
-  return b
-    .toString('base64')
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/g, '');
+  return b.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
 function makeAuthenticatorData(rpId: string, flagsByte: number, signCount: number): Buffer {
@@ -70,7 +69,7 @@ async function withServer(
   const app = express();
   setup(app);
   const server = http.createServer(app);
-  await new Promise<void>(resolve => {
+  await new Promise<void>((resolve) => {
     server.listen(0, '127.0.0.1', () => resolve());
   });
   try {
@@ -78,7 +77,7 @@ async function withServer(
     await run(`http://127.0.0.1:${addr.port}`);
   } finally {
     await new Promise<void>((resolve, reject) => {
-      server.close(err => (err ? reject(err) : resolve()));
+      server.close((err) => (err ? reject(err) : resolve()));
     });
   }
 }
@@ -147,7 +146,7 @@ describe('Stage 4 · Sprint 4.2 Server SPKI Verification, HttpOnly Sessions, Sec
     const credentialId = toBase64Url(credBytes);
 
     await withServer(
-      app => {
+      (app) => {
         app.use(
           '/api',
           createFoundationApiRouter({
@@ -159,7 +158,7 @@ describe('Stage 4 · Sprint 4.2 Server SPKI Verification, HttpOnly Sessions, Sec
           })
         );
       },
-      async baseUrl => {
+      async (baseUrl) => {
         // 1. Register credential on server with attestedCredentialData + master invite code
         const regChallengeRes = await fetch(`${baseUrl}/api/auth/webauthn/challenge`, {
           method: 'POST',
@@ -360,7 +359,9 @@ describe('Stage 4 · Sprint 4.2 Server SPKI Verification, HttpOnly Sessions, Sec
         const afterLogout = await fetch(`${baseUrl}/api/auth/session`, {
           headers: { Cookie: loginCookiePair },
         });
-        expect(((await afterLogout.json()) as { authenticated: boolean }).authenticated).toBe(false);
+        expect(((await afterLogout.json()) as { authenticated: boolean }).authenticated).toBe(
+          false
+        );
       }
     );
   });
@@ -392,11 +393,11 @@ describe('Stage 4 · Sprint 4.2 Server SPKI Verification, HttpOnly Sessions, Sec
     });
 
     await withServer(
-      app => {
+      (app) => {
         app.use(securityHeadersMiddleware(true));
         app.use('/api', createFoundationApiRouter({ stateStore, stripeService }));
       },
-      async baseUrl => {
+      async (baseUrl) => {
         // Security headers check
         const provRes = await fetch(`${baseUrl}/api/payments/provider`);
         expect(provRes.status).toBe(200);
@@ -542,7 +543,7 @@ describe('Stage 4 · Sprint 4.2 Server SPKI Verification, HttpOnly Sessions, Sec
     const legitCredentialId = toBase64Url(legitCredBytes);
 
     await withServer(
-      app => {
+      (app) => {
         app.use(
           '/api',
           createFoundationApiRouter({
@@ -553,7 +554,7 @@ describe('Stage 4 · Sprint 4.2 Server SPKI Verification, HttpOnly Sessions, Sec
           })
         );
       },
-      async baseUrl => {
+      async (baseUrl) => {
         const trustedOrigin = new URL(baseUrl).origin;
         const trustedRpId = new URL(baseUrl).hostname;
 
@@ -786,12 +787,17 @@ describe('Stage 4 · Sprint 4.2 Server SPKI Verification, HttpOnly Sessions, Sec
             },
           },
         });
-        const capSig = createHmac('sha256', webhookSecret).update(`${ts}.${capPayload}`).digest('hex');
+        const capSig = createHmac('sha256', webhookSecret)
+          .update(`${ts}.${capPayload}`)
+          .digest('hex');
         expect(
           (
             await fetch(`${baseUrl}/api/payments/webhooks/stripe`, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'Stripe-Signature': `t=${ts},v1=${capSig}` },
+              headers: {
+                'Content-Type': 'application/json',
+                'Stripe-Signature': `t=${ts},v1=${capSig}`,
+              },
               body: capPayload,
             })
           ).status
@@ -802,10 +808,15 @@ describe('Stage 4 · Sprint 4.2 Server SPKI Verification, HttpOnly Sessions, Sec
           type: 'checkout.session.expired',
           data: { object: { metadata: { intentId: intent.id } } },
         });
-        const expSig = createHmac('sha256', webhookSecret).update(`${ts}.${expPayload}`).digest('hex');
+        const expSig = createHmac('sha256', webhookSecret)
+          .update(`${ts}.${expPayload}`)
+          .digest('hex');
         await fetch(`${baseUrl}/api/payments/webhooks/stripe`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Stripe-Signature': `t=${ts},v1=${expSig}` },
+          headers: {
+            'Content-Type': 'application/json',
+            'Stripe-Signature': `t=${ts},v1=${expSig}`,
+          },
           body: expPayload,
         });
 
@@ -815,7 +826,10 @@ describe('Stage 4 · Sprint 4.2 Server SPKI Verification, HttpOnly Sessions, Sec
         expect(finalIntent.intent.status).toBe('captured');
 
         // 8. Public health probe returns strictly minimal { ok: true } (Q-06)
-        const health = (await (await fetch(`${baseUrl}/api/health`)).json()) as Record<string, unknown>;
+        const health = (await (await fetch(`${baseUrl}/api/health`)).json()) as Record<
+          string,
+          unknown
+        >;
         expect(health).toEqual({ ok: true });
       }
     );

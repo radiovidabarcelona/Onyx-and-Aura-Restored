@@ -107,9 +107,7 @@ export async function createServerHostedCheckoutSession(params: {
   if (!res.ok) {
     const err = (await res.json().catch(() => ({}))) as { code?: unknown; error?: unknown };
     const fallback =
-      typeof err.error === 'string'
-        ? err.error
-        : `Hosted checkout session failed (${res.status}).`;
+      typeof err.error === 'string' ? err.error : `Hosted checkout session failed (${res.status}).`;
     throw new Error(
       err.code ? translateServerErrorCode(err.code, fallback, params.language) : fallback
     );
@@ -120,7 +118,10 @@ export async function createServerHostedCheckoutSession(params: {
     hostedCheckoutUrl?: unknown;
   };
 
-  if (typeof data.hostedCheckoutUrl !== 'string' || !data.hostedCheckoutUrl.startsWith('https://')) {
+  if (
+    typeof data.hostedCheckoutUrl !== 'string' ||
+    !data.hostedCheckoutUrl.startsWith('https://')
+  ) {
     throw new Error('Server returned an invalid Stripe Hosted Checkout URL.');
   }
 

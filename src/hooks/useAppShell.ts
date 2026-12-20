@@ -29,6 +29,9 @@ export interface UseAppShellOptions {
  * - Android Permissions modal state
  * - Real-time toast queue & reminderService subscription
  * - PWA deep-link URL parameter parsing (?tab=..., ?action=book|ar)
+ *
+ * Push notification permission is only requested on explicit user intent
+ * (inside More/Settings or when enabling booking reminders), never on first click.
  */
 export function useAppShell({ initialRole = 'client' }: UseAppShellOptions = {}) {
   const [{ initialTab, deepLinkAction }] = useState(readInitialUrlParams);
@@ -38,31 +41,28 @@ export function useAppShell({ initialRole = 'client' }: UseAppShellOptions = {})
   const [toasts, setToasts] = useState<ReminderNotificationEvent[]>([]);
 
   const pushToast = useCallback((evt: ReminderNotificationEvent) => {
-    setToasts(prev => [evt, ...prev.slice(0, 4)]);
+    setToasts((prev) => [evt, ...prev.slice(0, 4)]);
   }, []);
 
   const dismissToast = useCallback((id: string) => {
-    setToasts(prev => prev.filter(t => t.id !== id));
+    setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  // Subscribe to Reminder Service & browser push permission prompt on mount
   useEffect(() => {
+    const timers: Array<ReturnType<typeof setTimeout>> = [];
     const unsubReminders = reminderService.subscribe((evt) => {
-      setToasts(prev => [evt, ...prev.slice(0, 4)]);
-      setTimeout(() => {
-        setToasts(prev => prev.filter(t => t.id !== evt.id));
+      setToasts((prev) => [evt, ...prev.slice(0, 4)]);
+      const timer = setTimeout(() => {
+        setToasts((prev) => prev.filter((t) => t.id !== evt.id));
       }, 6000);
+      timers.push(timer);
     });
-
-    const requestNotice = () => {
-      void reminderService.requestPushPermission();
-      window.removeEventListener('click', requestNotice);
-    };
-    window.addEventListener('click', requestNotice);
 
     return () => {
       unsubReminders();
-      window.removeEventListener('click', requestNotice);
+      for (const timer of timers) {
+        clearTimeout(timer);
+      }
     };
   }, []);
 

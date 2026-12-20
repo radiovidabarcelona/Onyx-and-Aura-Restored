@@ -15,9 +15,7 @@ import {
   PasskeyCredentialRecord,
   WebAuthnCapabilityReport,
 } from '../../domain/identity';
-import {
-  extractAttestedCredentialFromAttestationObject,
-} from '../../domain/webauthnCbor';
+import { extractAttestedCredentialFromAttestationObject } from '../../domain/webauthnCbor';
 import { formatAppMessage, translateServerErrorCode } from '../../i18n/messages';
 import { SupportedLanguage } from '../../i18n/translations';
 import { UserRole } from '../../types';
@@ -390,9 +388,14 @@ export async function fetchServerIdentitySessionStatus(): Promise<{
   credentialId?: string;
   role?: UserRole;
   verificationScope: 'client_local_only' | 'server_spki_verified';
+  serverReachable?: boolean;
 }> {
   if (typeof fetch !== 'function') {
-    return { authenticated: false, verificationScope: 'client_local_only' };
+    return {
+      authenticated: false,
+      verificationScope: 'client_local_only',
+      serverReachable: false,
+    };
   }
   try {
     const controller = new AbortController();
@@ -403,16 +406,28 @@ export async function fetchServerIdentitySessionStatus(): Promise<{
     });
     clearTimeout(timeout);
     if (!res.ok) {
-      return { authenticated: false, verificationScope: 'client_local_only' };
+      return {
+        authenticated: false,
+        verificationScope: 'client_local_only',
+        serverReachable: false,
+      };
     }
-    return (await res.json()) as {
+    const payload = (await res.json()) as {
       authenticated: boolean;
       credentialId?: string;
       role?: UserRole;
       verificationScope: 'client_local_only' | 'server_spki_verified';
     };
+    return {
+      ...payload,
+      serverReachable: true,
+    };
   } catch {
-    return { authenticated: false, verificationScope: 'client_local_only' };
+    return {
+      authenticated: false,
+      verificationScope: 'client_local_only',
+      serverReachable: false,
+    };
   }
 }
 
@@ -580,8 +595,8 @@ export async function registerWebAuthnPasskey({
   const rpId = window.location.hostname;
 
   const excludeCredentials: PublicKeyCredentialDescriptor[] = existingCredentials
-    .filter(cred => !cred.isSimulatedFallback)
-    .map(cred => ({
+    .filter((cred) => !cred.isSimulatedFallback)
+    .map((cred) => ({
       type: 'public-key' as const,
       id: fromBase64Url(cred.rawIdBase64Url) as unknown as BufferSource,
     }));
@@ -695,9 +710,7 @@ export async function registerWebAuthnPasskey({
                 language
               );
         throw new Error(
-          errPayload.code
-            ? translateServerErrorCode(errPayload.code, fallback, language)
-            : fallback
+          errPayload.code ? translateServerErrorCode(errPayload.code, fallback, language) : fallback
         );
       }
     } else {
@@ -745,7 +758,7 @@ export async function authenticateWebAuthnPasskey(
   challengeSource: ChallengeSource;
   serverStubVerification: ServerChallengeStubVerification;
 }> {
-  const realCredentials = credentials.filter(c => !c.isSimulatedFallback);
+  const realCredentials = credentials.filter((c) => !c.isSimulatedFallback);
   if (realCredentials.length === 0 && !options.allowDiscoverableFallback) {
     throw new Error('No hardware/browser Passkey registered on this device yet.');
   }
@@ -755,14 +768,14 @@ export async function authenticateWebAuthnPasskey(
     throw new Error(capability.reason || 'WebAuthn is unsupported in this context.');
   }
 
-  const hasMasterCandidate = realCredentials.some(c => c.role === 'master');
+  const hasMasterCandidate = realCredentials.some((c) => c.role === 'master');
   const challengeResult = await requestWebAuthnChallengeWithFallback('authentication');
   const challenge = challengeResult.challengeBytes;
   const expectedChallengeBase64Url = challengeResult.challengeBase64Url;
   const rpId = window.location.hostname;
   const expectedOrigin = window.location.origin;
 
-  const allowCredentials: PublicKeyCredentialDescriptor[] = realCredentials.map(c => ({
+  const allowCredentials: PublicKeyCredentialDescriptor[] = realCredentials.map((c) => ({
     type: 'public-key' as const,
     id: fromBase64Url(c.rawIdBase64Url) as unknown as BufferSource,
     transports: c.transports as AuthenticatorTransport[] | undefined,
@@ -786,8 +799,8 @@ export async function authenticateWebAuthnPasskey(
 
   const assertionResponse = assertion.response as AuthenticatorAssertionResponse;
   const matched =
-    realCredentials.find(c => c.id === assertion.id) ||
-    realCredentials.find(c => c.rawIdBase64Url === toBase64Url(assertion.rawId));
+    realCredentials.find((c) => c.id === assertion.id) ||
+    realCredentials.find((c) => c.rawIdBase64Url === toBase64Url(assertion.rawId));
 
   const verifyResult = await verifyWebAuthnAssertion({
     response: {
@@ -870,7 +883,8 @@ export function createSimulatedDemoPasskey(
   role: UserRole
 ): PasskeyCredentialRecord {
   const randomId = toBase64Url(generateCryptographicChallenge(16));
-  const cleanName = displayName.trim() || (role === 'master' ? 'Master Stylist [SIM]' : 'Guest [SIM]');
+  const cleanName =
+    displayName.trim() || (role === 'master' ? 'Master Stylist [SIM]' : 'Guest [SIM]');
 
   const record: PasskeyCredentialRecord = {
     id: `sim-passkey-${randomId.slice(0, 12)}`,
@@ -897,12 +911,13 @@ export function authenticateDemoPasskeySim(
   preferredId?: string,
   language?: SupportedLanguage
 ): PasskeyCredentialRecord {
-  const simCredentials = credentials.filter(c => c.isSimulatedFallback);
+  const simCredentials = credentials.filter((c) => c.isSimulatedFallback);
   if (simCredentials.length === 0) {
     throw new Error(formatAppMessage('identity.sim_missing_error', {}, language));
   }
   const matched =
-    (preferredId ? simCredentials.find(c => c.id === preferredId) : undefined) || simCredentials[0];
+    (preferredId ? simCredentials.find((c) => c.id === preferredId) : undefined) ||
+    simCredentials[0];
   return {
     ...matched,
     lastUsedAt: new Date().toISOString(),

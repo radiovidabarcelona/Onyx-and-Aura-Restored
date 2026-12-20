@@ -26,7 +26,11 @@ function collectTargetFiles(): string[] {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const fullPath = path.join(dir, entry.name);
       if (entry.isDirectory()) {
-        if (entry.name === '__tests__' || entry.name === 'test-utils' || entry.name === 'node_modules') {
+        if (
+          entry.name === '__tests__' ||
+          entry.name === 'test-utils' ||
+          entry.name === 'node_modules'
+        ) {
           continue;
         }
         walk(fullPath);

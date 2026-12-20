@@ -11,7 +11,10 @@ import express, { Request } from 'express';
 import { describe, expect, it } from 'vitest';
 import { createAppServer } from '../../server';
 import { INITIAL_ARTISTS } from '../data/initialData';
-import { CANONICAL_SERVICE_CATALOG, resolveAuthoritativeDepositQuote } from '../domain/serviceCatalog';
+import {
+  CANONICAL_SERVICE_CATALOG,
+  resolveAuthoritativeDepositQuote,
+} from '../domain/serviceCatalog';
 import { createFoundationApiRouter } from '../server/apiRouter';
 import { WebAuthnChallengeStubStore } from '../server/challengeService';
 import { validateWebAuthnOrigin } from '../server/originPolicy';
@@ -66,7 +69,7 @@ async function withServer(
   const app = express();
   setup(app);
   const server = http.createServer(app);
-  await new Promise<void>(resolve => {
+  await new Promise<void>((resolve) => {
     server.listen(0, '127.0.0.1', () => resolve());
   });
   try {
@@ -74,7 +77,7 @@ async function withServer(
     await run(`http://127.0.0.1:${addr.port}`);
   } finally {
     await new Promise<void>((resolve, reject) => {
-      server.close(err => (err ? reject(err) : resolve()));
+      server.close((err) => (err ? reject(err) : resolve()));
     });
   }
 }
@@ -85,7 +88,11 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
       const ec = generateKeyPairSync('ec', { namedCurve: 'P-256' });
       const chal = b64u(randomBytes(32));
       const clientData = b64u(
-        JSON.stringify({ type: 'webauthn.create', challenge: chal, origin: 'https://salon.example' })
+        JSON.stringify({
+          type: 'webauthn.create',
+          challenge: chal,
+          origin: 'https://salon.example',
+        })
       );
 
       const r = verifyRegistrationBindingOnServer({
@@ -117,7 +124,11 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
       const r = verifyRegistrationBindingOnServer({
         expectedChallengeBase64Url: chal,
         clientDataJSONBase64Url: b64u(
-          JSON.stringify({ type: 'webauthn.create', challenge: chal, origin: 'https://salon.example' })
+          JSON.stringify({
+            type: 'webauthn.create',
+            challenge: chal,
+            origin: 'https://salon.example',
+          })
         ),
         publicKeySpkiBase64Url: spkiOf(keyB),
         expectedOrigin: 'https://salon.example',
@@ -147,13 +158,13 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
       const credId = b64u(credBytes);
 
       await withServer(
-        app => {
+        (app) => {
           app.use(
             '/api',
             createFoundationApiRouter({ challengeStore, stateStore, sessionService })
           );
         },
-        async baseUrl => {
+        async (baseUrl) => {
           const origin = new URL(baseUrl).origin;
           const rpId = new URL(baseUrl).hostname;
 
@@ -174,7 +185,11 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
               rawIdBase64Url: credId,
               publicKeySpkiBase64Url: b64u(victimSpkiDer),
               clientDataJSONBase64Url: b64u(
-                JSON.stringify({ type: 'webauthn.create', challenge: ch1.challengeBase64Url, origin })
+                JSON.stringify({
+                  type: 'webauthn.create',
+                  challenge: ch1.challengeBase64Url,
+                  origin,
+                })
               ),
               authenticatorDataBase64Url: b64u(
                 buildP256RegAuthData({
@@ -210,7 +225,11 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
               rawIdBase64Url: credId,
               publicKeySpkiBase64Url: b64u(attackerSpkiDer),
               clientDataJSONBase64Url: b64u(
-                JSON.stringify({ type: 'webauthn.create', challenge: ch2.challengeBase64Url, origin })
+                JSON.stringify({
+                  type: 'webauthn.create',
+                  challenge: ch2.challengeBase64Url,
+                  origin,
+                })
               ),
               authenticatorDataBase64Url: b64u(
                 buildP256RegAuthData({
@@ -252,7 +271,11 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
               rawIdBase64Url: credId,
               publicKeySpkiBase64Url: b64u(victimSpkiDer),
               clientDataJSONBase64Url: b64u(
-                JSON.stringify({ type: 'webauthn.create', challenge: ch3.challengeBase64Url, origin })
+                JSON.stringify({
+                  type: 'webauthn.create',
+                  challenge: ch3.challengeBase64Url,
+                  origin,
+                })
               ),
               authenticatorDataBase64Url: b64u(
                 buildP256RegAuthData({
@@ -292,7 +315,7 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
       const cred2Bytes = Buffer.from('cred-invite-master');
 
       await withServer(
-        app => {
+        (app) => {
           app.use(
             '/api',
             createFoundationApiRouter({
@@ -303,7 +326,7 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
             })
           );
         },
-        async baseUrl => {
+        async (baseUrl) => {
           const origin = new URL(baseUrl).origin;
           const rpId = new URL(baseUrl).hostname;
 
@@ -325,7 +348,11 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
               rawIdBase64Url: b64u(cred1Bytes),
               publicKeySpkiBase64Url: b64u(spki1),
               clientDataJSONBase64Url: b64u(
-                JSON.stringify({ type: 'webauthn.create', challenge: ch1.challengeBase64Url, origin })
+                JSON.stringify({
+                  type: 'webauthn.create',
+                  challenge: ch1.challengeBase64Url,
+                  origin,
+                })
               ),
               authenticatorDataBase64Url: b64u(
                 buildP256RegAuthData({
@@ -381,7 +408,11 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
               rawIdBase64Url: b64u(cred2Bytes),
               publicKeySpkiBase64Url: b64u(spki2),
               clientDataJSONBase64Url: b64u(
-                JSON.stringify({ type: 'webauthn.create', challenge: ch2.challengeBase64Url, origin })
+                JSON.stringify({
+                  type: 'webauthn.create',
+                  challenge: ch2.challengeBase64Url,
+                  origin,
+                })
               ),
               authenticatorDataBase64Url: b64u(
                 buildP256RegAuthData({
@@ -405,8 +436,8 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
   describe('Q-03 · Server-side catalog deposit pricing, bounds, and booking idempotency', () => {
     it('keeps CANONICAL_SERVICE_CATALOG 100% consistent with INITIAL_ARTISTS prices', () => {
       for (const entry of CANONICAL_SERVICE_CATALOG) {
-        const artist = INITIAL_ARTISTS.find(a => a.id === entry.artistId);
-        const service = artist?.services.find(s => s.id === entry.serviceId);
+        const artist = INITIAL_ARTISTS.find((a) => a.id === entry.artistId);
+        const service = artist?.services.find((s) => s.id === entry.serviceId);
         expect(artist).toBeDefined();
         expect(service).toBeDefined();
         expect(service?.priceUSD).toBe(entry.priceUsd);
@@ -440,10 +471,10 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
       if (!expected.ok) return;
 
       await withServer(
-        app => {
+        (app) => {
           app.use('/api', createFoundationApiRouter({ stateStore, stripeService }));
         },
-        async baseUrl => {
+        async (baseUrl) => {
           const spoofRes = await fetch(`${baseUrl}/api/payments/checkout-session`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -612,10 +643,10 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
       });
 
       await withServer(
-        app => {
+        (app) => {
           app.use('/api', createFoundationApiRouter({ stateStore, stripeService }));
         },
-        async baseUrl => {
+        async (baseUrl) => {
           const csRes = await fetch(`${baseUrl}/api/payments/checkout-session`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -626,7 +657,9 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
               tipPercentage: 0,
             }),
           });
-          const { intent } = (await csRes.json()) as { intent: { id: string; amountMinor: number } };
+          const { intent } = (await csRes.json()) as {
+            intent: { id: string; amountMinor: number };
+          };
 
           expect(capturedBodies[0]).toContain(
             `payment_intent_data%5Bmetadata%5D%5BintentId%5D=${encodeURIComponent(intent.id)}`
@@ -725,10 +758,16 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
 
     it('rejects mutating requests with foreign Origin header -> 403', async () => {
       await withServer(
-        app => {
-          app.use('/api', createFoundationApiRouter({ isProduction: true, allowedOrigins: ['https://nailix.art'] }));
+        (app) => {
+          app.use(
+            '/api',
+            createFoundationApiRouter({
+              isProduction: true,
+              allowedOrigins: ['https://nailix.art'],
+            })
+          );
         },
-        async baseUrl => {
+        async (baseUrl) => {
           const res = await fetch(`${baseUrl}/api/auth/webauthn/challenge`, {
             method: 'POST',
             headers: {
@@ -755,7 +794,7 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
 
     it('returns HTTP 429 with Retry-After when auth endpoints burst past threshold and keeps /health minimal', async () => {
       await withServer(
-        app => {
+        (app) => {
           app.use(
             '/api',
             createFoundationApiRouter({
@@ -763,7 +802,7 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
             })
           );
         },
-        async baseUrl => {
+        async (baseUrl) => {
           for (let i = 0; i < 3; i++) {
             const okRes = await fetch(`${baseUrl}/api/auth/webauthn/challenge`, {
               method: 'POST',
@@ -781,7 +820,10 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
           expect(limited.status).toBe(429);
           expect(limited.headers.get('retry-after')).toBeTruthy();
 
-          const health = (await (await fetch(`${baseUrl}/api/health`)).json()) as Record<string, unknown>;
+          const health = (await (await fetch(`${baseUrl}/api/health`)).json()) as Record<
+            string,
+            unknown
+          >;
           expect(health).toEqual({ ok: true });
         }
       );
@@ -809,12 +851,16 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
         const showcaseApp = await createAppServer({ isProduction: true, mountFrontend: false });
         expect(showcaseApp.get('trust proxy')).toBe(false);
         expect(buildServerHttpCsp(true)).toContain("frame-ancestors 'self'");
-        expect(buildServerHttpCsp(true)).toContain('https://maps.googleapis.com');
+        expect(buildServerHttpCsp(true)).toContain('https://*.tile.openstreetmap.org');
+        expect(buildServerHttpCsp(true)).toContain('https://nominatim.openstreetmap.org');
+        expect(buildServerHttpCsp(true)).not.toContain('maps.googleapis.com');
         expect(buildServerHttpCsp(true)).not.toContain('api.qrserver.com');
         expect(buildServerHttpCsp(true)).not.toContain('fonts.googleapis.com');
 
         const showcaseServer = http.createServer(showcaseApp);
-        await new Promise<void>(resolve => showcaseServer.listen(0, '127.0.0.1', () => resolve()));
+        await new Promise<void>((resolve) =>
+          showcaseServer.listen(0, '127.0.0.1', () => resolve())
+        );
         try {
           const showcasePort = (showcaseServer.address() as AddressInfo).port;
           const healthRes = await fetch(`http://127.0.0.1:${showcasePort}/api/health`);
@@ -826,7 +872,7 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
           expect(missingApi.headers.get('content-type')).toContain('application/json');
           expect(missingApi.headers.get('strict-transport-security')).toContain('max-age=');
         } finally {
-          await new Promise<void>((res, rej) => showcaseServer.close(e => (e ? rej(e) : res())));
+          await new Promise<void>((res, rej) => showcaseServer.close((e) => (e ? rej(e) : res())));
         }
 
         // Strict/live-secret modes STILL fail closed when NAILIX_SESSION_SECRET is missing
@@ -903,13 +949,13 @@ describe('Stage 4 · Sprint 4.4 Hardening Suite (Q-01 … Q-09)', () => {
 async function withServerReturnHeader(): Promise<string | null> {
   let hsts: string | null = null;
   await withServer(
-    app => {
+    (app) => {
       app.use(securityHeadersMiddleware(true));
       app.get('/ping', (_req, res) => {
         res.json({ ok: true });
       });
     },
-    async baseUrl => {
+    async (baseUrl) => {
       const res = await fetch(`${baseUrl}/ping`);
       hsts = res.headers.get('strict-transport-security');
     }

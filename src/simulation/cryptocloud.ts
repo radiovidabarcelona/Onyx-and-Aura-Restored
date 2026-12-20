@@ -5,7 +5,14 @@
 // Uses local Web Crypto SHA-256 and BroadcastChannel across same-origin tabs.
 // =============================================================================
 
-import { CryptoCloudState, PeerNode, Appointment, Review, PortfolioItem, ChatMessage } from '../types';
+import {
+  CryptoCloudState,
+  PeerNode,
+  Appointment,
+  Review,
+  PortfolioItem,
+  ChatMessage,
+} from '../types';
 import { INITIAL_PEERS } from '../data/initialData';
 import { assertNoSecretLikeFields } from '../infrastructure/identity/secretHygiene';
 import { SalonRepository } from '../infrastructure/storage/salonRepository';
@@ -15,7 +22,9 @@ const SWARM_CHANNEL_NAME = 'onyx_cryptocloud_swarm_v1';
 /**
  * Web Crypto SHA-256 helper with explicit fallback signaling (K-03 / L-15).
  */
-export async function computeSHA256Detailed(message: string): Promise<{ hash: string; isRealSha256: boolean }> {
+export async function computeSHA256Detailed(
+  message: string
+): Promise<{ hash: string; isRealSha256: boolean }> {
   const cryptoObj = globalThis.crypto;
   if (cryptoObj && cryptoObj.subtle) {
     try {
@@ -23,7 +32,7 @@ export async function computeSHA256Detailed(message: string): Promise<{ hash: st
       const hashBuffer = await cryptoObj.subtle.digest('SHA-256', msgBuffer);
       const hashArray = Array.from(new Uint8Array(hashBuffer));
       return {
-        hash: '0x' + hashArray.map(b => b.toString(16).padStart(2, '0')).join(''),
+        hash: '0x' + hashArray.map((b) => b.toString(16).padStart(2, '0')).join(''),
         isRealSha256: true,
       };
     } catch {
@@ -78,8 +87,16 @@ export class CryptoCloudEngine {
       try {
         this.channel = new BroadcastChannel(SWARM_CHANNEL_NAME);
         this.channel.onmessage = (event) => {
-          const incoming = event.data as { type?: string; payload?: unknown; senderNode?: string } | null;
-          if (incoming && typeof incoming.type === 'string' && typeof incoming.senderNode === 'string') {
+          const incoming = event.data as {
+            type?: string;
+            payload?: unknown;
+            senderNode?: string;
+          } | null;
+          if (
+            incoming &&
+            typeof incoming.type === 'string' &&
+            typeof incoming.senderNode === 'string'
+          ) {
             this.handleIncomingPeerMessage({
               type: incoming.type,
               payload: incoming.payload,
@@ -100,7 +117,7 @@ export class CryptoCloudEngine {
   public subscribe(cb: (event: { type: string; payload: unknown }) => void) {
     this.listeners.push(cb);
     return () => {
-      this.listeners = this.listeners.filter(l => l !== cb);
+      this.listeners = this.listeners.filter((l) => l !== cb);
     };
   }
 
@@ -113,7 +130,7 @@ export class CryptoCloudEngine {
   }
 
   private emit(event: { type: string; payload: unknown }) {
-    this.listeners.forEach(cb => {
+    this.listeners.forEach((cb) => {
       try {
         cb(event);
       } catch (e) {
@@ -157,7 +174,8 @@ export class CryptoCloudEngine {
   }): Promise<{ filename: string; blob: Blob; checksum: string; isRealSha256: boolean }> {
     const snapshot = {
       system: 'Nailix Session Snapshot [SIMULATED]',
-      notice: '[SIM] Plaintext JSON export for demo inspection (user records only, seed fixtures excluded). Not encrypted.',
+      notice:
+        '[SIM] Plaintext JSON export for demo inspection (user records only, seed fixtures excluded). Not encrypted.',
       generatedAt: new Date().toISOString(),
       nodeId: this.state.localNodeId,
       architecture: 'Hybrid: Open Public Nail Art Gallery + Local Session State Snapshot [SIM]',
@@ -188,7 +206,7 @@ export class CryptoCloudEngine {
 
   // Simulated peer swarm pulse
   public simulatePeerPing(): PeerNode[] {
-    this.state.connectedPeers = this.state.connectedPeers.map(peer => {
+    this.state.connectedPeers = this.state.connectedPeers.map((peer) => {
       const jitter = (Math.random() - 0.5) * 4;
       return {
         ...peer,

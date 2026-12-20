@@ -111,12 +111,14 @@ export class WebAuthnChallengeStubStore {
     return this.store.size;
   }
 
-  public issueChallenge(options: {
-    ceremony?: 'registration' | 'authentication';
-    role?: UserRole;
-    clientKey?: string;
-    nowMs?: number;
-  } = {}): IssuedChallengeResponse {
+  public issueChallenge(
+    options: {
+      ceremony?: 'registration' | 'authentication';
+      role?: UserRole;
+      clientKey?: string;
+      nowMs?: number;
+    } = {}
+  ): IssuedChallengeResponse {
     const nowMs = options.nowMs ?? Date.now();
     this.pruneExpired(nowMs);
 
@@ -149,8 +151,7 @@ export class WebAuthnChallengeStubStore {
           largestBucket = candidate;
         }
       }
-      const victimId =
-        largestBucket?.values().next().value ?? this.store.keys().next().value;
+      const victimId = largestBucket?.values().next().value ?? this.store.keys().next().value;
       if (typeof victimId === 'string') {
         this.removeEntry(victimId);
       }
@@ -234,7 +235,11 @@ export class WebAuthnChallengeStubStore {
     let clientData: { type?: unknown; challenge?: unknown; origin?: unknown };
     try {
       const jsonText = fromBase64UrlToBuffer(input.clientDataJSONBase64Url).toString('utf8');
-      clientData = JSON.parse(jsonText) as { type?: unknown; challenge?: unknown; origin?: unknown };
+      clientData = JSON.parse(jsonText) as {
+        type?: unknown;
+        challenge?: unknown;
+        origin?: unknown;
+      };
     } catch {
       return {
         accepted: false,

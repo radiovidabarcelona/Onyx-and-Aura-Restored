@@ -267,7 +267,7 @@ export function resolveAllRepositoryCollections(params: {
   const likedRes = resolveSingleObject({
     key: 'likedIds',
     readResult: raw.rawLiked,
-    validator: v => validateStringArray(v, 'likedIds'),
+    validator: (v) => validateStringArray(v, 'likedIds'),
     defaultFallback: () => [...DEFAULT_LIKED_IDS],
     unreadableCollections,
     warnings,
@@ -277,7 +277,7 @@ export function resolveAllRepositoryCollections(params: {
   const savedRes = resolveSingleObject({
     key: 'savedIds',
     readResult: raw.rawSaved,
-    validator: v => validateStringArray(v, 'savedIds'),
+    validator: (v) => validateStringArray(v, 'savedIds'),
     defaultFallback: () => [...DEFAULT_SAVED_IDS],
     unreadableCollections,
     warnings,
@@ -420,7 +420,10 @@ export function buildSeedEntriesToPersist(params: {
 
   const entries: StorageEntry[] = [...quarantineQueue];
 
-  if (!states.artistsRes.unreadable && (states.artistsRes.needsWrite || migrated || backfilledOrigins)) {
+  if (
+    !states.artistsRes.unreadable &&
+    (states.artistsRes.needsWrite || migrated || backfilledOrigins)
+  ) {
     entries.push(['artists', payload.artists]);
   }
   if (
@@ -441,13 +444,22 @@ export function buildSeedEntriesToPersist(params: {
   if (!states.savedRes.unreadable && states.savedRes.needsWrite) {
     entries.push(['savedIds', payload.savedIds]);
   }
-  if (!states.reviewsRes.unreadable && (states.reviewsRes.needsWrite || migrated || backfilledOrigins)) {
+  if (
+    !states.reviewsRes.unreadable &&
+    (states.reviewsRes.needsWrite || migrated || backfilledOrigins)
+  ) {
     entries.push(['reviews', payload.reviews]);
   }
-  if (!states.anchorsRes.unreadable && (states.anchorsRes.needsWrite || migrated || backfilledOrigins)) {
+  if (
+    !states.anchorsRes.unreadable &&
+    (states.anchorsRes.needsWrite || migrated || backfilledOrigins)
+  ) {
     entries.push(['anchorPoints', payload.anchorPoints]);
   }
-  if (!states.chatsRes.unreadable && (states.chatsRes.needsWrite || migrated || backfilledOrigins)) {
+  if (
+    !states.chatsRes.unreadable &&
+    (states.chatsRes.needsWrite || migrated || backfilledOrigins)
+  ) {
     entries.push(['chats', payload.chats]);
   }
   if (!states.adsRes.unreadable && (states.adsRes.needsWrite || migrated || backfilledOrigins)) {

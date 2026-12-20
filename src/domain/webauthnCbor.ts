@@ -200,10 +200,7 @@ export function parseAttestedCredentialDataFromAuthData(
     if (!hasAttestedCredentialData) return null;
 
     const signCount =
-      ((authData[33] << 24) >>> 0) +
-      (authData[34] << 16) +
-      (authData[35] << 8) +
-      authData[36];
+      ((authData[33] << 24) >>> 0) + (authData[34] << 16) + (authData[35] << 8) + authData[36];
 
     // 32 (rpIdHash) + 1 (flags) + 4 (signCount) + 16 (aaguid) = offset 53
     const credIdLen = (authData[53] << 8) | authData[54];
@@ -232,8 +229,8 @@ export function parseAttestedCredentialDataFromAuthData(
         y.length === 32
       ) {
         const spkiPrefix = new Uint8Array([
-          0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01, 0x06,
-          0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07, 0x03, 0x42, 0x00, 0x04,
+          0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01, 0x06, 0x08,
+          0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07, 0x03, 0x42, 0x00, 0x04,
         ]);
         const spki = concatUint8(spkiPrefix, concatUint8(x, y));
         return {

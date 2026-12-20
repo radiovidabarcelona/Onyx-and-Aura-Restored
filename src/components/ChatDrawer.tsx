@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { X, Send, MessageSquare } from 'lucide-react';
+import { X, Send, MessageSquare, Wifi } from 'lucide-react';
 import { ChatMessage, Artist } from '../types';
+import { IdentitySession } from '../domain/identity';
+import { SafeImage } from './common/SafeImage';
 
 interface ChatDrawerProps {
   isOpen: boolean;
@@ -11,6 +13,8 @@ interface ChatDrawerProps {
   activeThreadId?: string;
   onSelectThread?: (threadId: string) => void;
   userRole: 'client' | 'master';
+  identitySession?: IdentitySession;
+  wsStatus?: 'connecting' | 'connected' | 'disconnected';
   onBookService: (artist: Artist, serviceName: string, price: number) => void;
 }
 
@@ -23,6 +27,8 @@ export const ChatDrawer: React.FC<ChatDrawerProps> = ({
   activeThreadId,
   onSelectThread,
   userRole,
+  identitySession,
+  wsStatus = 'disconnected',
   onBookService,
 }) => {
   if (!isOpen) return null;
@@ -36,6 +42,8 @@ export const ChatDrawer: React.FC<ChatDrawerProps> = ({
       activeThreadId={activeThreadId}
       onSelectThread={onSelectThread}
       userRole={userRole}
+      identitySession={identitySession}
+      wsStatus={wsStatus}
       onBookService={onBookService}
     />
   );
@@ -51,6 +59,8 @@ const ChatDrawerContent: React.FC<ChatDrawerContentProps> = ({
   activeThreadId,
   onSelectThread,
   userRole,
+  identitySession,
+  wsStatus = 'disconnected',
   onBookService,
 }) => {
   const [selectedThreadId, setSelectedThreadId] = useState<string>(
@@ -65,13 +75,23 @@ const ChatDrawerContent: React.FC<ChatDrawerContentProps> = ({
     }
   }, [activeThreadId, selectedThreadId]);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
   const handleSelectThread = (artistId: string) => {
     setSelectedThreadId(artistId);
     onSelectThread?.(artistId);
   };
 
-  const activeArtist = artists.find(a => a.id === selectedThreadId) || artists[0];
-  const threadMessages = messages.filter(m => m.threadId === selectedThreadId);
+  const activeArtist = artists.find((a) => a.id === selectedThreadId) || artists[0];
+  const threadMessages = messages.filter((m) => m.threadId === selectedThreadId);
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,7 +103,7 @@ const ChatDrawerContent: React.FC<ChatDrawerContentProps> = ({
       quoteAttachment = {
         serviceName: srv.name,
         price: srv.priceUSD,
-        currency: 'USDC',
+        currency: 'USD',
         durationMinutes: srv.durationMinutes,
       };
     }
@@ -94,61 +114,73 @@ const ChatDrawerContent: React.FC<ChatDrawerContentProps> = ({
   };
 
   return (
-    <div className="fixed inset-y-0 right-0 z-50 w-full max-w-lg bg-[#101218] border-l border-[#272a33] shadow-2xl flex flex-col">
+    <div className="fixed inset-y-0 right-0 z-50 w-full max-w-lg bg-[var(--surface)] border-l border-[var(--border)] shadow-xl flex flex-col text-[var(--text)]">
       {/* Drawer Header */}
-      <div className="p-4 border-b border-red-500/30 flex items-center justify-between bg-[#070912]">
+      <div className="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between bg-[var(--surface)]">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-red-950/80 text-red-300 border border-red-500/40">
+          <div className="p-2 rounded-lg bg-[var(--surface-muted)] text-[var(--accent)] border border-[var(--border)]">
             <MessageSquare className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-display text-base font-bold text-white">Studio Consultations</h3>
-              <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold rounded bg-red-950 text-red-300 border border-red-500/50">
-                [SIM]
+              <h3 className="font-display text-lg font-medium text-[var(--text)]">
+                Studio Consultations
+              </h3>
+              <span
+                className={`px-1.5 py-0.5 text-[10px] font-mono rounded border flex items-center gap-1 ${
+                  wsStatus === 'connected'
+                    ? 'bg-emerald-500/10 text-[var(--success)] border-emerald-500/30'
+                    : 'bg-amber-500/10 text-[var(--warning)] border-amber-500/30'
+                }`}
+              >
+                <Wifi className="w-2.5 h-2.5" />
+                <span>{wsStatus === 'connected' ? 'LIVE WS' : wsStatus.toUpperCase()}</span>
               </span>
             </div>
-            <p className="text-[11px] text-red-300 font-mono">
-              [SIM] Local session chat · Not encrypted (Stage 4 adds WebRTC)
+            <p className="text-[11px] text-[var(--text-muted)]">
+              Express + WebSocket Real-Time Atelier Chat (TLS)
             </p>
           </div>
         </div>
         <button
           onClick={onClose}
-          className="p-1.5 rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
           aria-label="Close chat"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      {/* Honest Simulation Notice */}
-      <div className="px-4 py-2 bg-red-950/30 border-b border-red-500/30 text-[11px] font-mono text-red-200 flex items-center justify-between">
-        <span>[SIM] Messages stay in browser session memory & local tab BroadcastChannel. Plaintext JSON in demo mode.</span>
+      {/* Live Sync & Passkey Attribution Notice */}
+      <div className="px-5 py-2 bg-[var(--surface-muted)] border-b border-[var(--border)] text-[11px] font-mono text-[var(--text-secondary)] flex items-center justify-between gap-2">
+        <span className="truncate">Synced via REST + /ws · .data/nailix-server.json</span>
+        {identitySession?.authenticated && (
+          <span className="shrink-0 text-[var(--success)]">
+            ID: {identitySession.displayName || 'Passkey User'}
+          </span>
+        )}
       </div>
 
       {/* Artist Thread Switcher */}
-      <div className="p-2.5 bg-[#14161d] border-b border-[#1f222b] flex items-center gap-2 overflow-x-auto">
-        {artists.map(art => {
+      <div className="px-4 py-2.5 bg-[var(--surface)] border-b border-[var(--border)] flex items-center gap-2 overflow-x-auto">
+        {artists.map((art) => {
           const isActive = art.id === selectedThreadId;
           return (
             <button
               key={art.id}
               onClick={() => handleSelectThread(art.id)}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs whitespace-nowrap transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-colors cursor-pointer border ${
                 isActive
-                  ? 'bg-[#272a33] text-white font-medium'
-                  : 'text-[#9ca3af] hover:text-white hover:bg-[#191b22]'
+                  ? 'bg-[var(--primary)] text-[var(--primary-fg)] border-[var(--primary)] font-medium'
+                  : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)]'
               }`}
             >
-              <img
+              <SafeImage
                 src={art.avatar}
+                fallbackSrc="/assets/images/avatar_master_artist_1790123890131.jpg"
                 alt={art.name}
                 className="w-5 h-5 rounded-full object-cover"
                 referrerPolicy="no-referrer"
-                onError={(e) => {
-                  e.currentTarget.src = '/assets/images/avatar_master_artist_1790123890131.jpg';
-                }}
               />
               <span>{art.name.split(' ')[0]}</span>
             </button>
@@ -157,22 +189,24 @@ const ChatDrawerContent: React.FC<ChatDrawerContentProps> = ({
       </div>
 
       {/* Messages Scroll Area */}
-      <div className="flex-1 p-4 overflow-y-auto space-y-4">
+      <div className="flex-1 p-5 overflow-y-auto space-y-4 bg-[var(--bg)]">
         {threadMessages.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center p-6 text-[#9ca3af]">
-            <p className="text-xs">No previous consultation with {activeArtist?.name}.</p>
-            <p className="text-[11px] text-[#6b7280] mt-1">Send a message or quote preview to test session chat [SIM].</p>
+          <div className="h-full flex flex-col items-center justify-center text-center p-6 text-[var(--text-secondary)]">
+            <p className="text-sm font-medium text-[var(--text)]">
+              No previous consultation with {activeArtist?.name}.
+            </p>
+            <p className="text-xs text-[var(--text-muted)] mt-1">
+              Send a message or attach a consultation quote to start a live studio thread.
+            </p>
           </div>
         ) : (
-          threadMessages.map(msg => {
-            const isMe = userRole === 'client' ? msg.senderRole === 'client' : msg.senderRole === 'master';
+          threadMessages.map((msg) => {
+            const isMe =
+              userRole === 'client' ? msg.senderRole === 'client' : msg.senderRole === 'master';
 
             return (
-              <div
-                key={msg.id}
-                className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
-              >
-                <div className="flex items-center gap-1.5 text-[10px] text-[#9ca3af] mb-1 font-mono">
+              <div key={msg.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
+                <div className="flex items-center gap-1.5 text-[10px] text-[var(--text-muted)] mb-1 font-mono">
                   <span>{msg.senderName}</span>
                   <span aria-hidden="true">·</span>
                   <span>{msg.timestamp}</span>
@@ -181,46 +215,52 @@ const ChatDrawerContent: React.FC<ChatDrawerContentProps> = ({
                 <div
                   className={`max-w-[85%] rounded-xl p-3 text-xs leading-relaxed space-y-2 ${
                     isMe
-                      ? 'bg-[#d4af37] text-[#0b0c10] font-medium rounded-tr-none'
-                      : 'bg-[#15171e] text-white border border-[#272a33] rounded-tl-none'
+                      ? 'bg-[var(--primary)] text-[var(--primary-fg)] rounded-tr-sm'
+                      : 'bg-[var(--surface)] text-[var(--text)] border border-[var(--border)] rounded-tl-sm'
                   }`}
                 >
                   <p>{msg.text}</p>
 
                   {msg.inspirationImg && (
-                    <div className="rounded-lg overflow-hidden border border-black/20 my-1">
-                      <img
+                    <div className="rounded-lg overflow-hidden border border-[var(--border)] my-1">
+                      <SafeImage
                         src={msg.inspirationImg}
+                        fallbackSrc="/assets/images/portfolio_cyber_chrome_1790123880263.jpg"
                         alt="Inspiration reference"
                         className="w-full h-32 object-cover"
                         referrerPolicy="no-referrer"
-                        onError={(e) => {
-                          e.currentTarget.src = '/assets/images/portfolio_cyber_chrome_1790123880263.jpg';
-                        }}
                       />
                     </div>
                   )}
 
                   {msg.quoteAttachment && (
-                    <div className="p-2.5 rounded-lg bg-black/25 border border-white/10 space-y-2 text-white">
+                    <div className="p-2.5 rounded-lg bg-[var(--surface-muted)] border border-[var(--border)] space-y-2 text-[var(--text)]">
                       <div className="flex items-center justify-between text-[11px] font-mono">
-                        <span className="text-[#38bdf8]">STUDIO QUOTE [SIM]</span>
-                        <span className="font-bold">${msg.quoteAttachment.price} {msg.quoteAttachment.currency}</span>
+                        <span className="text-[var(--accent)]">ATELIER QUOTE</span>
+                        <span className="font-semibold tabular-nums">
+                          ${msg.quoteAttachment.price} {msg.quoteAttachment.currency}
+                        </span>
                       </div>
-                      <p className="font-semibold text-xs">{msg.quoteAttachment.serviceName}</p>
-                      <p className="text-[10px] opacity-80">{msg.quoteAttachment.durationMinutes} mins session</p>
+                      <p className="font-medium text-xs">{msg.quoteAttachment.serviceName}</p>
+                      <p className="text-[10px] text-[var(--text-secondary)]">
+                        {msg.quoteAttachment.durationMinutes} mins session
+                      </p>
 
                       {userRole === 'client' && (
                         <button
                           onClick={() => {
                             if (activeArtist && msg.quoteAttachment) {
-                              onBookService(activeArtist, msg.quoteAttachment.serviceName, msg.quoteAttachment.price);
+                              onBookService(
+                                activeArtist,
+                                msg.quoteAttachment.serviceName,
+                                msg.quoteAttachment.price
+                              );
                               onClose();
                             }
                           }}
-                          className="w-full py-1.5 px-3 bg-white text-black font-semibold text-[11px] rounded hover:bg-[#e6c158] transition-colors cursor-pointer"
+                          className="w-full py-1.5 px-3 bg-[var(--primary)] text-[var(--primary-fg)] font-medium text-[11px] rounded-md hover:opacity-90 transition-opacity cursor-pointer"
                         >
-                          Book Quoted Slot [SIM]
+                          Book Quoted Slot
                         </button>
                       )}
                     </div>
@@ -233,15 +273,18 @@ const ChatDrawerContent: React.FC<ChatDrawerContentProps> = ({
       </div>
 
       {/* Input Area */}
-      <form onSubmit={handleSend} className="p-3 bg-[#0e1015] border-t border-[#1f222b] space-y-2">
+      <form
+        onSubmit={handleSend}
+        className="p-4 bg-[var(--surface)] border-t border-[var(--border)] space-y-2.5"
+      >
         {userRole === 'master' && (
-          <div className="flex items-center gap-2 text-xs text-[#9ca3af]">
+          <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
             <input
               type="checkbox"
               id="includeQuote"
               checked={includeQuote}
-              onChange={e => setIncludeQuote(e.target.checked)}
-              className="w-3.5 h-3.5 accent-[#d4af37] rounded cursor-pointer"
+              onChange={(e) => setIncludeQuote(e.target.checked)}
+              className="w-3.5 h-3.5 accent-[var(--accent)] rounded cursor-pointer"
             />
             <label htmlFor="includeQuote" className="cursor-pointer text-[11px]">
               Attach standard booking quote ({activeArtist?.services[0]?.name})
@@ -253,14 +296,14 @@ const ChatDrawerContent: React.FC<ChatDrawerContentProps> = ({
           <input
             type="text"
             value={inputText}
-            onChange={e => setInputText(e.target.value)}
+            onChange={(e) => setInputText(e.target.value)}
             placeholder={`Message ${activeArtist?.name || 'artist'}...`}
-            className="flex-1 px-3 py-2 text-xs bg-[#15171e] border border-[#272a33] rounded-lg text-white placeholder-[#6b7280] focus:outline-none focus:border-[#d4af37]"
+            className="flex-1 px-3 py-2 text-xs bg-[var(--surface-muted)] border border-[var(--border)] rounded-lg text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)]"
           />
           <button
             type="submit"
             disabled={!inputText.trim()}
-            className="p-2 bg-[#d4af37] text-[#0b0c10] rounded-lg hover:bg-[#e6c158] transition-colors disabled:opacity-40 cursor-pointer"
+            className="p-2 bg-[var(--primary)] text-[var(--primary-fg)] rounded-lg hover:opacity-90 transition-opacity disabled:opacity-40 cursor-pointer"
             aria-label="Send message"
           >
             <Send className="w-4 h-4" />

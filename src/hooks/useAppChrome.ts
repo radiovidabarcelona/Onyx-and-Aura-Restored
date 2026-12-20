@@ -1,18 +1,21 @@
-import { useState, useEffect } from 'react';
-import { 
-  TRANSLATIONS, 
-  LANGUAGES, 
-  SupportedLanguage, 
+import { useState, useEffect, useCallback } from 'react';
+import {
+  TRANSLATIONS,
+  LANGUAGES,
+  SupportedLanguage,
   detectUserLanguage,
-  TranslationStrings 
+  TranslationStrings,
 } from '../i18n/translations';
-import { ThemeMode, WallpaperTheme } from '../types';
+import { StyleThemeId, ThemeMode, WallpaperTheme } from '../types';
+import { STYLE_THEME_MAP, isStyleThemeId } from '../themes/styleThemes';
 
 export interface UseAppChromeReturn {
   currentLanguage: SupportedLanguage;
   setCurrentLanguage: (lang: SupportedLanguage) => void;
   t: TranslationStrings;
   theme: ThemeMode;
+  styleTheme: StyleThemeId;
+  handleSelectStyleTheme: (styleId: StyleThemeId) => void;
   handleToggleTheme: () => void;
   wallpaper: WallpaperTheme;
   isWallpaperModalOpen: boolean;
@@ -22,62 +25,79 @@ export interface UseAppChromeReturn {
 }
 
 /**
- * Custom hook to encapsulate global UI Chrome concerns:
- * - Language selection, translation bundle, and HTML dir/lang attributes
- * - Theme mode ('dark' | 'light') with system preference fallback and body class syncing
- * - Luxury Wallpaper selection and persistence
+ * Global UI chrome hook:
+ * - Localization across 10 languages with html lang/dir sync
+ * - Curated style themes (Porcelain light default, Graphite dark, plus vibrant styles)
+ *   synced with Tailwind dark class, data-style attribute, and browser theme-color
  */
 export function useAppChrome(): UseAppChromeReturn {
-  // Localization State (Top 10 Languages with auto-detection)
-  const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguage>(() => detectUserLanguage());
+  const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguage>(() =>
+    detectUserLanguage()
+  );
   const t = TRANSLATIONS[currentLanguage] || TRANSLATIONS.en;
 
-  // Theme Mode State ('dark' | 'light') with system detection & persistence
-  const [theme, setTheme] = useState<ThemeMode>(() => {
+  const [styleTheme, setStyleTheme] = useState<StyleThemeId>(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('nailix_theme');
-      if (saved === 'light' || saved === 'dark') return saved;
-      return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      const savedStyle = localStorage.getItem('nailix_style_theme');
+      if (isStyleThemeId(savedStyle)) return savedStyle;
+
+      const legacyTheme = localStorage.getItem('nailix_theme');
+      if (legacyTheme === 'dark') return 'graphite';
+      if (legacyTheme === 'light') return 'porcelain';
     }
-    return 'dark';
+    return 'porcelain';
   });
 
-  // Sync theme to document.body and documentElement class & localStorage
+  const theme: ThemeMode = STYLE_THEME_MAP[styleTheme].polarity;
+
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      document.body.className = theme === 'dark' ? 'theme-dark' : 'theme-light';
-      if (theme === 'dark') {
-        document.documentElement.classList.add('theme-dark', 'dark');
-        document.documentElement.classList.remove('theme-light', 'light');
+      const root = document.documentElement;
+      const preset = STYLE_THEME_MAP[styleTheme];
+      root.setAttribute('data-style', styleTheme);
+
+      if (preset.polarity === 'dark') {
+        root.classList.add('dark', 'theme-dark');
+        root.classList.remove('light', 'theme-light');
+        document.body.classList.add('theme-dark');
+        document.body.classList.remove('theme-light');
       } else {
-        document.documentElement.classList.add('theme-light', 'light');
-        document.documentElement.classList.remove('theme-dark', 'dark');
+        root.classList.add('light', 'theme-light');
+        root.classList.remove('dark', 'theme-dark');
+        document.body.classList.add('theme-light');
+        document.body.classList.remove('theme-dark');
       }
-      localStorage.setItem('nailix_theme', theme);
+
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute('content', preset.metaThemeColor);
+      }
+      try {
+        localStorage.setItem('nailix_style_theme', styleTheme);
+        localStorage.setItem('nailix_theme', preset.polarity);
+      } catch {
+        // Ignore storage errors
+      }
     }
-  }, [theme]);
+  }, [styleTheme]);
 
-  const handleToggleTheme = () => {
-    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
-  };
+  const handleSelectStyleTheme = useCallback((styleId: StyleThemeId) => {
+    setStyleTheme(styleId);
+  }, []);
 
-  // Sync HTML lang and text direction (e.g. for Arabic RTL)
+  const handleToggleTheme = useCallback(() => {
+    setStyleTheme((prev) => (STYLE_THEME_MAP[prev].polarity === 'dark' ? 'porcelain' : 'graphite'));
+  }, []);
+
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.lang = currentLanguage;
-      const langMeta = LANGUAGES.find(l => l.code === currentLanguage);
+      const langMeta = LANGUAGES.find((l) => l.code === currentLanguage);
       document.documentElement.dir = langMeta?.direction || 'ltr';
     }
   }, [currentLanguage]);
 
-  // Luxury Wallpaper & Ornament Selector
-  const [wallpaper, setWallpaper] = useState<WallpaperTheme>(() => {
-    try {
-      return (localStorage.getItem('nailix_wallpaper') as WallpaperTheme) || 'damask';
-    } catch {
-      return 'damask';
-    }
-  });
+  const [wallpaper, setWallpaper] = useState<WallpaperTheme>('minimal');
   const [isWallpaperModalOpen, setIsWallpaperModalOpen] = useState<boolean>(false);
 
   const handleSelectWallpaper = (wp: WallpaperTheme) => {
@@ -85,24 +105,20 @@ export function useAppChrome(): UseAppChromeReturn {
     try {
       localStorage.setItem('nailix_wallpaper', wp);
     } catch {
-      // Ignore localStorage errors
+      // Ignore storage errors
     }
   };
 
   const wallpaperClass =
-    wallpaper === 'damask'
-      ? (theme === 'dark' ? 'app-wallpaper-damask-dark' : 'app-wallpaper-damask-light')
-      : wallpaper === 'filigree'
-      ? (theme === 'dark' ? 'app-wallpaper-filigree-dark' : 'app-wallpaper-filigree-light')
-      : wallpaper === 'mosaic'
-      ? (theme === 'dark' ? 'app-wallpaper-mosaic-dark' : 'app-wallpaper-mosaic-light')
-      : (theme === 'dark' ? 'app-wallpaper-minimal-dark' : 'app-wallpaper-minimal-light');
+    theme === 'dark' ? 'app-wallpaper-minimal-dark' : 'app-wallpaper-minimal-light';
 
   return {
     currentLanguage,
     setCurrentLanguage,
     t,
     theme,
+    styleTheme,
+    handleSelectStyleTheme,
     handleToggleTheme,
     wallpaper,
     isWallpaperModalOpen,

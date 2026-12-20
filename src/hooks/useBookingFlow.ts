@@ -30,7 +30,11 @@ export interface UseBookingFlowProps {
   externalRevision?: number;
   onNotifyToast?: (event: ReminderNotificationEvent) => void;
   onBroadcastToSwarm?: (type: string, payload: unknown) => void;
-  onPersistAppointments?: (next: Appointment[], action: string, payload: unknown) => Promise<void> | void;
+  onPersistAppointments?: (
+    next: Appointment[],
+    action: string,
+    payload: unknown
+  ) => Promise<void> | void;
 }
 
 export interface UseBookingFlowReturn {
@@ -93,11 +97,13 @@ export function useBookingFlow({
   const [bookingLookTarget, setBookingLookTarget] = useState<PortfolioItem | null>(null);
 
   const [isCheckoutOpen, setIsCheckoutOpen] = useState<boolean>(false);
-  const [pendingBookingDetails, setPendingBookingDetails] = useState<PendingBookingDetails | null>(null);
+  const [pendingBookingDetails, setPendingBookingDetails] = useState<PendingBookingDetails | null>(
+    null
+  );
 
   const handleStartBookingWithLook = useCallback(
     (look: PortfolioItem) => {
-      const artist = artists.find(a => a.id === look.artistId) || null;
+      const artist = artists.find((a) => a.id === look.artistId) || null;
       if (!artist && onNotifyToast) {
         onNotifyToast({
           id: createId('toast-artist-missing'),
@@ -145,11 +151,12 @@ export function useBookingFlow({
           date: taggedAppointment.date,
           timeSlot: taggedAppointment.timeSlot,
         })
-      ).catch(err => {
+      ).catch((err) => {
         console.warn('[Booking] Persist failed cleanly:', err);
       });
 
-      // [SIM] Trigger local simulated 24h & 2h reminder previews
+      // Schedule real server-backed reminder & trigger instant [SIM] preview
+      void reminderService.scheduleServerReminder(taggedAppointment);
       reminderService.dispatch24HourReminder(taggedAppointment);
       reminderService.dispatch2HourReminder(taggedAppointment);
 
@@ -189,9 +196,11 @@ export function useBookingFlow({
         status: 'pending',
         origin: 'user',
       };
-      const exists = appointmentsRef.current.some(a => a.id === taggedAppointment.id);
+      const exists = appointmentsRef.current.some((a) => a.id === taggedAppointment.id);
       const nextAppointments = exists
-        ? appointmentsRef.current.map(a => (a.id === taggedAppointment.id ? taggedAppointment : a))
+        ? appointmentsRef.current.map((a) =>
+            a.id === taggedAppointment.id ? taggedAppointment : a
+          )
         : [taggedAppointment, ...appointmentsRef.current];
 
       appointmentsRef.current = nextAppointments;
@@ -234,11 +243,7 @@ export function useBookingFlow({
           id: createId('toast-intent-missing'),
           type: 'push',
           title: formatAppMessage('booking.intent_missing.title', {}, language),
-          message: formatAppMessage(
-            'booking.intent_missing.message',
-            { intentId },
-            language
-          ),
+          message: formatAppMessage('booking.intent_missing.message', { intentId }, language),
           timestamp: new Date().toLocaleTimeString(),
           phoneOrTarget: 'Stripe Server Intent',
         });
@@ -285,7 +290,7 @@ export function useBookingFlow({
           escrowTxHash: serverIntent.id,
           origin: 'user',
         };
-        const nextAppointments = currentList.map(app =>
+        const nextAppointments = currentList.map((app) =>
           app.id === target.id ? updatedAppointment : app
         );
 
@@ -297,10 +302,11 @@ export function useBookingFlow({
             appointmentId: updatedAppointment.id,
             intentId: serverIntent.id,
           })
-        ).catch(err => {
+        ).catch((err) => {
           console.warn('[Booking] Hosted capture persist failed:', err);
         });
 
+        void reminderService.scheduleServerReminder(updatedAppointment);
         reminderService.dispatch24HourReminder(updatedAppointment);
         reminderService.dispatch2HourReminder(updatedAppointment);
         onBroadcastToSwarm?.('HOSTED_CHECKOUT_CAPTURED', {
@@ -367,7 +373,9 @@ export function useBookingFlow({
             escrowTxHash: serverIntent.id,
             origin: 'user',
           };
-          const nextAppointments = currentList.map(app => (app.id === target.id ? cancelled : app));
+          const nextAppointments = currentList.map((app) =>
+            app.id === target.id ? cancelled : app
+          );
           appointmentsRef.current = nextAppointments;
           setAppointments(nextAppointments);
 
@@ -376,7 +384,7 @@ export function useBookingFlow({
               appointmentId: target.id,
               status: serverIntent.status,
             })
-          ).catch(err => {
+          ).catch((err) => {
             console.warn('[Booking] Hosted cancel persist failed:', err);
           });
         }
@@ -428,7 +436,7 @@ export function useBookingFlow({
 
   const handleReleaseEscrow = useCallback(
     (appointmentId: string) => {
-      const nextAppointments = appointmentsRef.current.map(app =>
+      const nextAppointments = appointmentsRef.current.map((app) =>
         app.id === appointmentId ? { ...app, status: 'completed' as const } : app
       );
       appointmentsRef.current = nextAppointments;
@@ -438,7 +446,7 @@ export function useBookingFlow({
         onPersistAppointments?.(nextAppointments, 'DEPOSIT_DEMO_RELEASED', {
           appointmentId,
         })
-      ).catch(err => {
+      ).catch((err) => {
         console.warn('[Booking] Release persist failed cleanly:', err);
       });
 
@@ -451,6 +459,11 @@ export function useBookingFlow({
   );
 
   const handleTriggerAppointmentReminder = useCallback((appointment: Appointment) => {
+    void reminderService.scheduleServerReminder(appointment, 0).then((rem) => {
+      if (rem) {
+        void reminderService.triggerServerReminderNow(rem.id);
+      }
+    });
     reminderService.dispatch24HourReminder(appointment);
     reminderService.dispatch2HourReminder(appointment);
   }, []);

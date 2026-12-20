@@ -8,7 +8,7 @@ export type WalkabilityTier = 'ideal_walk' | 'easy_walk' | 'short_ride';
 export interface RouteMetricsOverride {
   distanceMeters: number;
   durationMillis: number;
-  source: 'routes_api' | 'haversine';
+  source: 'osrm_foot' | 'haversine';
 }
 
 export interface RankedArtistProximity {
@@ -19,7 +19,7 @@ export interface RankedArtistProximity {
   label: string;
   tier: WalkabilityTier;
   isIdealWalk: boolean;
-  metricSource: 'routes_api' | 'haversine';
+  metricSource: 'osrm_foot' | 'haversine';
   matchedAnchor: ClientAnchorPoint;
   bestSavedAnchor: {
     anchor: ClientAnchorPoint;
@@ -88,7 +88,7 @@ export function rankArtistsByAnchors(params: {
   const { artists, anchorPoints, activeAnchor, rankingMode, routeMetricsByArtistId } = params;
   const allAnchors = anchorPoints.length > 0 ? anchorPoints : [activeAnchor];
 
-  const ranked = artists.map(artist => {
+  const ranked = artists.map((artist) => {
     const artCoords = artist.coordinates ?? { lat: 41.395, lng: 2.162 };
 
     // Distance/walk from active anchor (or Routes API measurement if available)
@@ -165,4 +165,3 @@ export function rankArtistsByAnchors(params: {
     return a.distanceKm - b.distanceKm;
   });
 }
-

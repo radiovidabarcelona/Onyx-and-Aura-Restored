@@ -1,4 +1,12 @@
-import { Artist, PortfolioItem, Review, Appointment, ChatMessage, PeerNode, ClientAnchorPoint } from '../types';
+import {
+  Artist,
+  PortfolioItem,
+  Review,
+  Appointment,
+  ChatMessage,
+  PeerNode,
+  ClientAnchorPoint,
+} from '../types';
 
 export const DEMO_CLIENT_PROFILE = {
   name: 'Guest Client (Demo)',
@@ -72,7 +80,8 @@ export const INITIAL_ARTISTS: Artist[] = [
         category: 'Sculptural 3D Chrome',
         priceUSD: 165,
         durationMinutes: 120,
-        description: 'Bespoke hand-sculpted silver drips, titanium pigment infusion, and high-impact stiletto or coffin architecture.',
+        description:
+          'Bespoke hand-sculpted silver drips, titanium pigment infusion, and high-impact stiletto or coffin architecture.',
         includesCharms: true,
       },
       {
@@ -81,7 +90,8 @@ export const INITIAL_ARTISTS: Artist[] = [
         category: 'Russian E-File Precision',
         priceUSD: 110,
         durationMinutes: 90,
-        description: 'Microscopic diamond burr cuticle cleansing, deep apex structural leveling, and diamond-glass top coat.',
+        description:
+          'Microscopic diamond burr cuticle cleansing, deep apex structural leveling, and diamond-glass top coat.',
         includesCharms: false,
       },
       {
@@ -90,7 +100,8 @@ export const INITIAL_ARTISTS: Artist[] = [
         category: 'Baroque Gold Leaf Art',
         priceUSD: 190,
         durationMinutes: 135,
-        description: '24K genuine gold leaf leafing over midnight obsidian jelly gel with raised framing flourishes.',
+        description:
+          '24K genuine gold leaf leafing over midnight obsidian jelly gel with raised framing flourishes.',
         includesCharms: true,
       },
     ],
@@ -124,7 +135,8 @@ export const INITIAL_ARTISTS: Artist[] = [
         category: 'Japanese Glass Aura',
         priceUSD: 140,
         durationMinutes: 105,
-        description: 'Delicate chromatic shift layering using Japanese cosmetic-grade syrups, pearl powder, and ultra-gloss aura finish.',
+        description:
+          'Delicate chromatic shift layering using Japanese cosmetic-grade syrups, pearl powder, and ultra-gloss aura finish.',
         includesCharms: false,
       },
       {
@@ -133,7 +145,8 @@ export const INITIAL_ARTISTS: Artist[] = [
         category: 'Gothic Velvet Cat-Eye',
         priceUSD: 125,
         durationMinutes: 90,
-        description: 'Dual-magnet cylindrical technique yielding a 360-degree floating pearl refraction beneath deep smoky base.',
+        description:
+          'Dual-magnet cylindrical technique yielding a 360-degree floating pearl refraction beneath deep smoky base.',
         includesCharms: false,
       },
       {
@@ -142,7 +155,8 @@ export const INITIAL_ARTISTS: Artist[] = [
         category: 'Architectural Nail Extension',
         priceUSD: 175,
         durationMinutes: 130,
-        description: 'Clear crystalline structural extensions with perfectly pinched C-curves and reinforced stress points.',
+        description:
+          'Clear crystalline structural extensions with perfectly pinched C-curves and reinforced stress points.',
         includesCharms: true,
       },
     ],
@@ -160,7 +174,7 @@ export const INITIAL_ARTISTS: Artist[] = [
     rating: 4.96,
     walletAddress: '0x11E8...C052',
     stakedNAIL: 42000,
-    igHandle: 'maya_nailatelier',
+    igHandle: 'dupont.atelier',
     igFollowers: 112000,
     igEngagementRate: '7.8%',
     isIgConnected: true,
@@ -176,7 +190,8 @@ export const INITIAL_ARTISTS: Artist[] = [
         category: 'Russian E-File Precision',
         priceUSD: 135,
         durationMinutes: 90,
-        description: 'Razor-sharp asymmetric micro-French borders over raw nude apex with micro-matte contrasting edges.',
+        description:
+          'Razor-sharp asymmetric micro-French borders over raw nude apex with micro-matte contrasting edges.',
         includesCharms: false,
       },
       {
@@ -185,7 +200,8 @@ export const INITIAL_ARTISTS: Artist[] = [
         category: 'Sculptural 3D Chrome',
         priceUSD: 180,
         durationMinutes: 120,
-        description: 'Deep mirror black base with organic sculpted platinum puddle accents and hand-pinned silver spheres.',
+        description:
+          'Deep mirror black base with organic sculpted platinum puddle accents and hand-pinned silver spheres.',
         includesCharms: true,
       },
     ],
@@ -219,7 +235,8 @@ export const INITIAL_ARTISTS: Artist[] = [
         category: 'Baroque Gold Leaf Art',
         priceUSD: 185,
         durationMinutes: 130,
-        description: 'Porcelain mosaic chips, iridescent cobalt glaze, micro-faceted gold foil crafted with artisan precision.',
+        description:
+          'Porcelain mosaic chips, iridescent cobalt glaze, micro-faceted gold foil crafted with artisan precision.',
         includesCharms: true,
       },
       {
@@ -228,7 +245,8 @@ export const INITIAL_ARTISTS: Artist[] = [
         category: 'Sculptural 3D Chrome',
         priceUSD: 170,
         durationMinutes: 110,
-        description: 'Swirling deep indigo and cadmium gold impasto relief with luminous glow-in-the-dark stars.',
+        description:
+          'Swirling deep indigo and cadmium gold impasto relief with luminous glow-in-the-dark stars.',
         includesCharms: true,
       },
     ],
@@ -239,17 +257,23 @@ export const INITIAL_PORTFOLIO: PortfolioItem[] = [
   {
     id: 'port-gaudi',
     title: 'Royal Trencadís Mosaic & Starry Filigree',
-    artistId: 'artist-3',
-    artistName: 'Mateo Rossi (Barcelona)',
-    artistHandle: 'mateo.mosaicnails',
+    artistId: 'artist-4',
+    artistName: 'Mateo Rossi',
+    artistHandle: 'mateo_trencadis',
     artistAvatar: '/assets/images/artist_mateo_rossi.jpg',
     category: 'Sculptural 3D Chrome',
     image: '/assets/images/portfolio_gaudi_mosaic_nails_1790126128212.jpg',
     likes: 3840,
     saves: 2190,
     date: 'March 22, 2026',
-    description: 'Masterpiece blending hand-crafted broken ceramic trencadís mosaic shards with celestial swirling cobalt pigments and 24K gold foil wireframing.',
-    materials: ['Porcelain Trencadís Ceramic Gel', 'Deep Cobalt Ultramarine', '24K Raw Gold Leaf', 'Diamond Glass Topseal'],
+    description:
+      'Masterpiece blending hand-crafted broken ceramic trencadís mosaic shards with celestial swirling cobalt pigments and 24K gold foil wireframing.',
+    materials: [
+      'Porcelain Trencadís Ceramic Gel',
+      'Deep Cobalt Ultramarine',
+      '24K Raw Gold Leaf',
+      'Diamond Glass Topseal',
+    ],
     durationMinutes: 140,
     priceUSD: 195,
     igPostId: 'C9xMosaicVortex',
@@ -268,8 +292,14 @@ export const INITIAL_PORTFOLIO: PortfolioItem[] = [
     likes: 1420,
     saves: 890,
     date: 'March 18, 2026',
-    description: 'Bespoke sculptural 3D liquid chrome stiletto manicure. Crafted using hard sculpting builder gel shaped under micro-torch UV and burnished with high-purity mirror pigment.',
-    materials: ['Chrome Mirror Pigment #01', 'Structural Builder Polygel', 'Titanium Nail Stilettos', 'No-Wipe Diamond Shield'],
+    description:
+      'Bespoke sculptural 3D liquid chrome stiletto manicure. Crafted using hard sculpting builder gel shaped under micro-torch UV and burnished with high-purity mirror pigment.',
+    materials: [
+      'Chrome Mirror Pigment #01',
+      'Structural Builder Polygel',
+      'Titanium Nail Stilettos',
+      'No-Wipe Diamond Shield',
+    ],
     durationMinutes: 120,
     priceUSD: 165,
     igPostId: 'C8xK91LmP3q',
@@ -288,8 +318,14 @@ export const INITIAL_PORTFOLIO: PortfolioItem[] = [
     likes: 2190,
     saves: 1340,
     date: 'March 14, 2026',
-    description: 'Multi-layer Japanese glass syrup gradient with aurora foil inner-layering. Changes iridescent hue under natural sunlight and spotlight.',
-    materials: ['Tokyo Jelly Syrup 04 & 12', 'Aurora Holographic Glass Film', 'Cosmetic Mica Flakes', 'Glass Apex Builder'],
+    description:
+      'Multi-layer Japanese glass syrup gradient with aurora foil inner-layering. Changes iridescent hue under natural sunlight and spotlight.',
+    materials: [
+      'Tokyo Jelly Syrup 04 & 12',
+      'Aurora Holographic Glass Film',
+      'Cosmetic Mica Flakes',
+      'Glass Apex Builder',
+    ],
     durationMinutes: 105,
     priceUSD: 140,
     igPostId: 'C7mP289Jk2L',
@@ -308,8 +344,14 @@ export const INITIAL_PORTFOLIO: PortfolioItem[] = [
     likes: 3840,
     saves: 2100,
     date: 'March 19, 2026',
-    description: 'High-fashion runway set featuring liquid chrome molten metallic crests and Swarovski cut crystals on medium almond silhouette.',
-    materials: ['Liquid Platinum Gel', 'Precision Diamond Cutters', 'Swarovski Crystal Rivoli', 'Dual-Cure Hard Coat'],
+    description:
+      'High-fashion runway set featuring liquid chrome molten metallic crests and Swarovski cut crystals on medium almond silhouette.',
+    materials: [
+      'Liquid Platinum Gel',
+      'Precision Diamond Cutters',
+      'Swarovski Crystal Rivoli',
+      'Dual-Cure Hard Coat',
+    ],
     durationMinutes: 135,
     priceUSD: 195,
     igPostId: 'C9aL555Tx0m',
@@ -328,7 +370,8 @@ export const INITIAL_PORTFOLIO: PortfolioItem[] = [
     likes: 1120,
     saves: 720,
     date: 'March 11, 2026',
-    description: 'Dense magnetic pigment particles suspended in deep smoked obsidian jelly. Formed with dual cross-polar magnets for an authentic silk velvet movement.',
+    description:
+      'Dense magnetic pigment particles suspended in deep smoked obsidian jelly. Formed with dual cross-polar magnets for an authentic silk velvet movement.',
     materials: ['Obsidian 9D Magnetic Gel', 'Smoked Jelly Resin', 'Precision Cylinder Magnet Tool'],
     durationMinutes: 90,
     priceUSD: 125,
@@ -348,7 +391,8 @@ export const INITIAL_PORTFOLIO: PortfolioItem[] = [
     likes: 1890,
     saves: 1105,
     date: 'March 08, 2026',
-    description: 'Architectural black micro-smile line paired with clean negative space and matte-satin nude apex balance.',
+    description:
+      'Architectural black micro-smile line paired with clean negative space and matte-satin nude apex balance.',
     materials: ['Jet Carbon Ink Gel', 'Nude Silk Base 02', 'Velvet Matte Finish'],
     durationMinutes: 90,
     priceUSD: 135,
@@ -368,7 +412,8 @@ export const INITIAL_PORTFOLIO: PortfolioItem[] = [
     likes: 2430,
     saves: 1650,
     date: 'March 05, 2026',
-    description: 'Hand-applied 24-karat genuine gold foil flakes sealed inside crystal clear Japanese polygel with sculpted micro-beading.',
+    description:
+      'Hand-applied 24-karat genuine gold foil flakes sealed inside crystal clear Japanese polygel with sculpted micro-beading.',
     materials: ['24K Pure Gold Flakes', 'Crystal Polygel', 'Micro Freshwater Seed Pearls'],
     durationMinutes: 135,
     priceUSD: 190,

@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { parseAppointmentDateTime, formatToIcsUtc, generateIcsContent, generateGoogleCalendarUrl } from '../utils/calendarSync';
+import {
+  parseAppointmentDateTime,
+  formatToIcsUtc,
+  generateIcsContent,
+  generateGoogleCalendarUrl,
+} from '../utils/calendarSync';
 import { Appointment, Artist } from '../types';
 
 describe('calendarSync utility', () => {

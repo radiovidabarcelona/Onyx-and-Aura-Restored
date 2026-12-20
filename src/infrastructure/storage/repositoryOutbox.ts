@@ -47,7 +47,9 @@ export function nextOutboxId(): string {
  */
 export function sanitizeOutboxPayload(payload: unknown): unknown {
   if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) {
-    return typeof payload === 'string' || typeof payload === 'number' || typeof payload === 'boolean'
+    return typeof payload === 'string' ||
+      typeof payload === 'number' ||
+      typeof payload === 'boolean'
       ? payload
       : {};
   }
@@ -78,17 +80,15 @@ export function appendOutboxMutationState(
     attempts: 0,
   };
 
-  const pending = [newItem, ...current.filter(m => m.status === 'pending_sync')];
-  const synced = current
-    .filter(m => m.status === 'synced')
-    .slice(0, MAX_SYNCED_OUTBOX_HISTORY);
+  const pending = [newItem, ...current.filter((m) => m.status === 'pending_sync')];
+  const synced = current.filter((m) => m.status === 'synced').slice(0, MAX_SYNCED_OUTBOX_HISTORY);
   const nextOutbox = [...pending, ...synced];
   return { nextOutbox, entry: ['outbox', nextOutbox] };
 }
 
 export function buildFlushedOutboxState(current: OutboxMutation[]): OutboxMutation[] {
   return current
-    .map(item => ({
+    .map((item) => ({
       ...item,
       status: 'synced' as const,
       attempts: item.attempts + 1,
