@@ -1,0 +1,58 @@
+name: Build Android APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Build & Upload Nailix APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Android APK
+        env:
+          NAILIX_KEYSTORE_BASE64: ${{ secrets.NAILIX_KEYSTORE_BASE64 }}
+          NAILIX_KEYSTORE_PASS: ${{ secrets.NAILIX_KEYSTORE_PASS }}
+          NAILIX_KEY_PASS: ${{ secrets.NAILIX_KEY_PASS }}
+        run: |
+          set -euo pipefail
+          if [ -n "${NAILIX_KEYSTORE_BASE64:-}" ] && [ -n "${NAILIX_KEYSTORE_PASS:-}" ]; then
+            echo "Release keystore secrets detected — building signed release APK."
+            RELEASE_KEYSTORE="$RUNNER_TEMP/nailix-release.keystore"
+            printf '%s' "$NAILIX_KEYSTORE_BASE64" | base64 --decode > "$RELEASE_KEYSTORE"
+            NAILIX_BUILD_TYPE=release NAILIX_KEYSTORE_PATH="$RELEASE_KEYSTORE" bash scripts/build-apk.sh
+            rm -f "$RELEASE_KEYSTORE"
+          else
+            echo "No release keystore secrets set — building signed debug test APK."
+            NAILIX_BUILD_TYPE=debug bash scripts/build-apk.sh
+          fi
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nailix-android-apk
+          path: dist-apk/*.apk
+          retention-days: 30
+          if-no-files-found: error
